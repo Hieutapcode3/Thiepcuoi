@@ -4,7 +4,8 @@ import QRCode from "qrcode";
 import dynamic from "next/dynamic";
 import { hasWebGL } from "@/lib/gl/support";
 import LazyMount from "./gl/LazyMount";
-import { wedding, type GiftAccount } from "@/data/wedding";
+import type { GiftAccount } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import { buildVietQR } from "@/lib/vietqr";
 import { Modal, Reveal, SectionTitle } from "./ui";
 
@@ -37,6 +38,7 @@ function Account({ g }: { g: GiftAccount }) {
 }
 
 export default function GiftBox() {
+  const wedding = useWedding();
   const [phase, setPhase] = useState<"idle" | "pop" | "open">("idle");
   const [mode, setMode] = useState<"pending" | "3d" | "css">("pending");
   useEffect(() => { setMode(hasWebGL() ? "3d" : "css"); }, []);

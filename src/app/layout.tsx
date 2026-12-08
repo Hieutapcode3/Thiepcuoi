@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import { wedding } from "@/data/wedding";
+import { loadSite } from "@/lib/site-store";
 
-export const metadata: Metadata = {
-  title: `Thiệp cưới ${wedding.groom.short} & ${wedding.bride.short}`,
-  description: `Trân trọng kính mời bạn tới dự lễ cưới của ${wedding.groom.short} & ${wedding.bride.short}`,
-  openGraph: { title: `Thiệp cưới ${wedding.groom.short} & ${wedding.bride.short}`, type: "website", locale: "vi_VN" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { wedding } = await loadSite();
+  const names = `${wedding.groom.short} & ${wedding.bride.short}`;
+  return {
+    title: `Thiệp cưới ${names}`,
+    description: `Trân trọng kính mời bạn tới dự lễ cưới của ${names}`,
+    openGraph: { title: `Thiệp cưới ${names}`, type: "website", locale: "vi_VN" },
+  };
+}
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#511419" };
 
 // Font tải lúc chạy từ Google Fonts (muốn tự host: dùng next/font/local).

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { hasWebGL, prefersReducedMotion } from "@/lib/gl/support";
-import { wedding } from "@/data/wedding";
-import { introConfig, type IntroConfig } from "@/data/intro";
+import type { IntroConfig } from "@/data/intro";
+import { useSite } from "@/lib/site";
 import Cover from "./Cover";
 import Hero from "./Hero";
 import Info from "./Info";
@@ -25,12 +25,14 @@ function mixOverWhite(hex: string, a: number) {
 }
 
 /** intro: cấu hình chuyển cảnh (mặc định lấy từ src/data/intro.ts) · startOpened: bỏ qua trang bìa (dùng ở /lab) */
-export default function Invitation({ intro = introConfig, startOpened = false }: { intro?: IntroConfig; startOpened?: boolean }) {
+export default function Invitation({ intro: introProp, startOpened = false }: { intro?: IntroConfig; startOpened?: boolean }) {
+  const { wedding, intro: siteIntro } = useSite();
+  const intro = introProp ?? siteIntro;
   const [opened, setOpened] = useState(startOpened); // trang thiệp đã hiện
   const [showCover, setShowCover] = useState(!startOpened); // màn bìa còn trên cùng
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
-  const [volume, setVolume] = useState(0.5);
+  const [volume, setVolume] = useState(wedding.music.volume ?? 0.5);
   const userPaused = useRef(false); // khách đã chủ động tắt nhạc → không tự bật lại
   const [ambient, setAmbient] = useState(false);
   // Trong lúc màn bìa còn: khoá cuộn + tô màu dải chừa cho thanh cuộn (scrollbar-gutter) cùng màu bìa.

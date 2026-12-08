@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { hasWebGL } from "@/lib/gl/support";
 import LazyMount from "./gl/LazyMount";
-import { wedding } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import { Reveal, SectionTitle } from "./ui";
 
 const AlbumRing3D = dynamic(() => import("./gl/AlbumRing3D"), { ssr: false });
@@ -18,6 +18,7 @@ function wrap(i: number, n: number) {
 }
 
 export default function Album() {
+  const wedding = useWedding();
   const photos = wedding.album;
   const n = photos.length;
   const [idx, setIdx] = useState(0);

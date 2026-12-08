@@ -1,0 +1,61 @@
+// API trung gian giữa thiệp và Google Sheet (Apps Script).
+// Trình duyệt chỉ gọi /api/guest; đường dẫn Apps Script + mã bí mật nằm trong biến môi trường trên Vercel:
+//   GOOGLE_SCRIPT_URL    = https://script.google.com/macros/s/.../exec
+//   GOOGLE_SCRIPT_SECRET = (trùng SECRET trong google-apps-script/Code.gs)
+// Chưa cài biến môi trường → trả 503, thiệp tự quay về lưu tạm trên máy khách như cũ.
+
+export const dynamic = "force-dynamic";
+
+const URL_ = process.env.GOOGLE_SCRIPT_URL;
+const SECRET = process.env.GOOGLE_SCRIPT_SECRET;
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+export async function GET() {
+  if (!URL_ || !SECRET) return json({ ok: false, error: "not configured" }, 503);
+  try {
+    const r = await fetch(`${URL_}?action=wishes&secret=${encodeURIComponent(SECRET)}`, { cache: "no-store", redirect: "follow" });
+    const d = await r.json();
+    if (!d.ok) return json({ ok: false, error: d.error ?? "script error" }, 502);
+    return json({ ok: true, wishes: d.wishes });
+  } catch {
+    return json({ ok: false, error: "upstream failed" }, 502);
+  }
+}
+
+export async function POST(req: Request) {
+  if (!URL_ || !SECRET) return json({ ok: false, error: "not configured" }, 503);
+  let b: Record<string, unknown>;
+  try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
+
+  const type = b.type;
+  const name = typeof b.name === "string" ? b.name.trim().slice(0, 120) : "";
+  if (!name) return json({ ok: false, error: "missing name" }, 400);
+  let payload: Record<string, unknown>;
+  if (type === "rsvp") {
+    if (b.attending !== "yes" && b.attending !== "no") return json({ ok: false, error: "bad attending" }, 400);
+    payload = { type, name, attending: b.attending };
+  } else if (type === "wish") {
+    const message = typeof b.message === "string" ? b.message.trim().slice(0, 2000) : "";
+    if (!message) return json({ ok: false, error: "missing message" }, 400);
+    payload = { type, name, message };
+  } else {
+    return json({ ok: false, error: "bad type" }, 400);
+  }
+
+  try {
+    const r = await fetch(URL_, {
+      method: "POST",
+      headers: { "content-type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...payload, secret: SECRET }),
+      redirect: "follow",
+      cache: "no-store",
+    });
+    const d = await r.json();
+    if (!d.ok) return json({ ok: false, error: d.error ?? "script error" }, 502);
+    return json({ ok: true, createdAt: d.createdAt });
+  } catch {
+    return json({ ok: false, error: "upstream failed" }, 502);
+  }
+}

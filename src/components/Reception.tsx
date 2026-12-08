@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { wedding } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import { monthGrid, pad, parseDate, toEpoch, weekdayVi } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { BigDate, Flower, Heart } from "./Art";
@@ -69,6 +69,7 @@ function MonthCalendar({ date }: { date: string }) {
 }
 
 export default function Reception() {
+  const wedding = useWedding();
   const r = wedding.reception;
   const { y, m, d } = parseDate(r.date);
   const target = toEpoch(r.date, r.time, wedding.tzOffsetHours);

@@ -3,6 +3,7 @@ import * as THREE from "three";
 export function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = "anonymous"; // ảnh tải lên Vercel Blob nằm ở tên miền khác
     img.decoding = "async";
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error("Không tải được ảnh: " + url));

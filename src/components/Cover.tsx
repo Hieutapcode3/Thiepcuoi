@@ -1,5 +1,5 @@
 "use client";
-import { wedding } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import { parseDate } from "@/lib/dates";
 import { useEffect, useRef, useState } from "react";
 import { Flower, Heart } from "./Art";
@@ -25,6 +25,7 @@ const REVEAL_MS = 1000; // thời điểm trang thiệp hiện ra bên dưới
  * (Nhịp thời gian quan sát từ bản mẫu; toàn bộ code và hình dạng là tự viết.)
  */
 export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = true }: { onStart: () => void; onReveal: () => void; onDone: () => void; onLeave?: () => void; canLeave?: boolean }) {
+  const wedding = useWedding();
   const { y, m, d } = parseDate(wedding.reception.date);
   const [opening, setOpening] = useState(false);
   const [bursts, setBursts] = useState<Burst[]>([]);

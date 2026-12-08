@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { wedding } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import type { IntroConfig } from "@/data/intro";
 import { Flower } from "./Art";
 import { hasWebGL, prefersReducedMotion } from "@/lib/gl/support";
@@ -17,6 +17,7 @@ type Phase = "off" | "wait" | "run" | "done";
  * Nếu có `intro`: phong bì rơi xuống giữa màn hình (nền tối lại) → mở thiệp → thu nhỏ về đúng chỗ (nền sáng lại).
  */
 export default function Hero({ intro, onIntroDone, canStart = true, onReady }: { intro?: IntroConfig | null; onIntroDone?: () => void; canStart?: boolean; onReady?: () => void }) {
+  const wedding = useWedding();
   // "3d": phong bì Three.js · "css": bản ảnh phẳng dự phòng (máy không có WebGL)
   const [mode, setMode] = useState<"pending" | "3d" | "css">("pending");
   const [phase, setPhase] = useState<Phase>(() => (intro?.enabled && typeof window !== "undefined" && !prefersReducedMotion() ? "wait" : "off"));

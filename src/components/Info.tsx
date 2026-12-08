@@ -1,5 +1,6 @@
 "use client";
-import { wedding, type Family } from "@/data/wedding";
+import type { Family } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import { parseDate, pad, weekdayVi } from "@/lib/dates";
 import { BigDate, Flower } from "./Art";
 import { Reveal, SectionTitle } from "./ui";
@@ -16,6 +17,7 @@ function FamilyBlock({ f }: { f: Family }) {
 }
 
 export default function Info() {
+  const wedding = useWedding();
   const c = wedding.ceremony;
   const { y, m, d } = parseDate(c.date);
   return (

@@ -38,3 +38,36 @@ Three.js được nạp riêng (`next/dynamic`, chỉ ở trình duyệt) nên k
 - RSVP và sổ lưu bút đang lưu bằng localStorage (`src/lib/storage.ts`); cần backend thật để chủ nhà xem được.
 - Bản đồ Google nhúng cần mạng; chưa có file nhạc; font tải từ Google Fonts.
 - Số tài khoản trong dữ liệu là số giả, phải thay trước khi dùng.
+
+## Lưu lời chúc & xác nhận tham dự (Google Sheet)
+
+1. Tạo một Google Sheet mới (vd. "Thiệp cưới – dữ liệu khách").
+2. Trong Sheet: **Tiện ích mở rộng → Apps Script**, xoá code mẫu, dán toàn bộ `google-apps-script/Code.gs`.
+   Đổi dòng `const SECRET = "doi-chuoi-bi-mat-nay";` thành một chuỗi bí mật của bạn. Bấm 💾 Lưu.
+3. **Triển khai → Tùy chọn triển khai mới →** ⚙ chọn **Ứng dụng web**:
+   - Thực thi với tư cách: **Tôi**
+   - Người có quyền truy cập: **Bất kỳ ai**
+   Bấm Triển khai, cho phép quyền truy cập, chép **URL ứng dụng web** (…/exec).
+4. Trên Vercel: **Settings → Environment Variables**, thêm:
+   - `GOOGLE_SCRIPT_URL` = URL vừa chép
+   - `GOOGLE_SCRIPT_SECRET` = chuỗi bí mật ở bước 2
+   rồi vào **Deployments → … → Redeploy**.
+5. Xong: mỗi lời chúc / xác nhận sẽ thành một dòng trong tab `LoiChuc` / `XacNhanThamDu`.
+   Muốn ẩn một lời chúc khỏi thiệp: gõ `an` vào cột "Hiển thị" của dòng đó.
+
+Chạy thử trên máy: tạo file `.env.local` với 2 biến trên rồi `npm run dev`.
+Sửa Code.gs sau này: **Triển khai → Quản lý triển khai → ✏ → Phiên bản: Mới** (giữ nguyên URL).
+
+## Trang chỉnh sửa /admin (sửa chữ, ảnh, nhạc, hiệu ứng không cần code)
+
+1. Cài gói: `npm i @vercel/blob`
+2. Trên Vercel → dự án → **Storage → Create Database → Blob** → tạo xong bấm **Connect** vào dự án
+   (Vercel tự thêm biến `BLOB_READ_WRITE_TOKEN`).
+3. **Settings → Environment Variables** → thêm `ADMIN_PASSWORD` = mật khẩu bạn tự đặt.
+4. `git add . && git commit -m "Trang admin" && git push` → mở `https://<tên-miền>/admin`.
+
+- Sửa bên trái, thiệp bên phải đổi ngay. Bấm **Lưu & cập nhật thiệp** là trang chính cập nhật (không cần push).
+- Ảnh tự thu nhỏ còn cạnh dài 1600px rồi tải lên Blob. Nhạc nên ≤ 5 MB.
+- Chưa từng bấm Lưu → trang chính dùng nội dung trong `src/data/wedding.ts` + `src/data/intro.ts`.
+- Chạy trên máy: `.env.local` cần `BLOB_READ_WRITE_TOKEN` (chép từ Vercel, hoặc `npx vercel env pull .env.local`) và `ADMIN_PASSWORD`.
+- Ảnh đã xoá khỏi album vẫn nằm trong Blob (không tự dọn); xoá tay ở Vercel → Storage → Blob nếu cần.

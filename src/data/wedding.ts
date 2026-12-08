@@ -70,7 +70,7 @@ export const wedding = {
   ],
 
   // ---- Nhạc nền: bỏ file .mp3 hợp lệ vào public/music rồi điền đường dẫn. Để "" thì ẩn nút nhạc. ----
-  music: { url: "/music/nhac-nen.mp3" as string },
+  music: { url: "/music/nhac-nen.mp3" as string, volume: 0.5 }, // volume: âm lượng mặc định 0–1
 
   // ---- Mừng cưới (số tài khoản dưới đây là GIẢ, thay bằng số thật) ----
   gifts: [

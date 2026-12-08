@@ -1,10 +1,11 @@
 "use client";
-import { wedding } from "@/data/wedding";
+import { useWedding } from "@/lib/site";
 import { mapsDirUrl } from "@/lib/calendar";
 import { Flower, ScheduleIcon } from "./Art";
 import { Reveal, SectionTitle } from "./ui";
 
 export default function Venue() {
+  const wedding = useWedding();
   const r = wedding.reception;
   const full = `${r.venueName}, ${r.address}`;
   return (
