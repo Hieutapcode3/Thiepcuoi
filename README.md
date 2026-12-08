@@ -61,6 +61,7 @@ Sửa Code.gs sau này: **Triển khai → Quản lý triển khai → ✏ → P
 ## Nhiều thiệp trên một web
 
 - Vào `/admin` → **+ Thiệp mới** → nhập mã (vd. `nha-gai`) → sửa nội dung → **Lưu**. Link thiệp là `https://<tên-miền>/nha-gai`.
+- Xoá thiệp: chọn thiệp trong `/admin` → **Xoá thiệp này**. Lời chúc vẫn còn trong Sheet, tạo lại đúng mã cũ sẽ hiện lại.
 - Thiệp chính vẫn ở `/`. Mật khẩu `/admin` dùng chung cho mọi thiệp.
 - Lời chúc và xác nhận tham dự tách theo thiệp (cột "Thiệp" trong Sheet). Sau khi đổi `Code.gs` phải triển khai **phiên bản mới**.
 

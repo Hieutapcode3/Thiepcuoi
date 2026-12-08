@@ -39,6 +39,13 @@ export const loadSite = unstable_cache(
   { tags: [SITE_TAG], revalidate: 300 },
 );
 
+/** Xoá một thiệp phụ (không cho xoá thiệp chính). Giữ lại ảnh / nhạc vì thiệp khác có thể đang dùng chung */
+export async function deleteSite(card: string) {
+  if (!card) throw new Error("Không xoá được thiệp chính");
+  const { blobs } = await list({ prefix: prefixOf(card) });
+  if (blobs.length) await del(blobs.map((b) => b.url));
+}
+
 export async function saveSite(site: SiteData, card = "") {
   const prefix = prefixOf(card);
   const { url } = await put(`${prefix}site-${Date.now()}.json`, JSON.stringify(site), {

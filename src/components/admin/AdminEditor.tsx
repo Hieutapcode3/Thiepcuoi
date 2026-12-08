@@ -119,6 +119,20 @@ export default function AdminEditor() {
     }
   };
 
+  const removeCard = async () => {
+    if (!confirm(`Xoá hẳn thiệp /${card}? Khách mở link này sẽ không thấy thiệp nữa. Không hoàn tác được.`)) return;
+    setStatus({ kind: "busy", text: "Đang xoá…" });
+    try {
+      const r = await fetch(`/api/admin/site?card=${card}`, { method: "DELETE", headers: { "x-admin-password": pw } });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error);
+      setSaved(site); // hết "chưa lưu" để trình duyệt không hỏi khi chuyển trang
+      setTimeout(() => { location.href = "/admin"; });
+    } catch (e) {
+      setStatus({ kind: "err", text: (e as Error).message || "Xoá thất bại" });
+    }
+  };
+
   const uploadFile = async (file: File, folder: "photos" | "music", tag: string): Promise<string | null> => {
     setBusy(tag);
     setStatus(null);
@@ -245,7 +259,10 @@ export default function AdminEditor() {
                 <button type="button" className={`${btnCls} shrink-0`} onClick={newCard}>+ Thiệp mới</button>
               </div>
               {saved
-                ? <a href={`/${card}`} target="_blank" className="block text-[12px] underline">Mở thiệp /{card}</a>
+                ? <div className="flex items-center justify-between text-[12px]">
+                    <a href={`/${card}`} target="_blank" className="underline">Mở thiệp /{card}</a>
+                    {card && <button type="button" className={`${btnCls} text-red-600`} onClick={removeCard}>Xoá thiệp này</button>}
+                  </div>
                 : <p className="text-[12px] text-amber-700">Thiệp mới, đang sao chép từ thiệp chính. Bấm Lưu để tạo link /{card}. Nhớ kiểm tra số tài khoản.</p>}
               <label className="block">
                 <span className="mb-0.5 block text-[11px] text-neutral-500">Kiểu thiệp</span>

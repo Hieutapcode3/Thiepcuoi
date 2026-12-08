@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { isAdmin } from "@/lib/admin-auth";
 import { cardParam } from "@/lib/card";
 import { defaultSite, mergeSite } from "@/lib/site-data";
-import { hasBlob, listCards, readSite, saveSite, SITE_TAG } from "@/lib/site-store";
+import { deleteSite, hasBlob, listCards, readSite, saveSite, SITE_TAG } from "@/lib/site-store";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,22 @@ export async function GET(req: Request) {
   } catch (e) {
     return json({ ok: false, error: (e as Error).message }, 502);
   }
+}
+
+/** Xoá thiệp phụ → link của nó trả về 404 */
+export async function DELETE(req: Request) {
+  if (!isAdmin(req)) return json({ ok: false, error: "Sai mật khẩu" }, 401);
+  if (!hasBlob()) return json({ ok: false, error: "Chưa bật Vercel Blob (thiếu BLOB_READ_WRITE_TOKEN)" }, 503);
+  const card = cardParam(req);
+  if (!card) return json({ ok: false, error: "Mã thiệp không hợp lệ (thiệp chính không xoá được)" }, 400);
+  try {
+    await deleteSite(card);
+  } catch (e) {
+    return json({ ok: false, error: `Xoá thất bại: ${(e as Error).message}` }, 502);
+  }
+  revalidateTag(SITE_TAG);
+  revalidatePath("/", "layout");
+  return json({ ok: true });
 }
 
 /** Lưu nội dung mới → trang chính cập nhật ngay */
