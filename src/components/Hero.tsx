@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { couple } from "@/lib/site-data";
 import { useWedding } from "@/lib/site";
 import type { IntroConfig } from "@/data/intro";
 import { Flower } from "./Art";
@@ -40,7 +41,8 @@ export default function Hero({ intro, onIntroDone, canStart = true, onReady }: {
     return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  const alt = `${wedding.groom.short} & ${wedding.bride.short}`;
+  const [first, second] = couple(wedding);
+  const alt = `${first.short} & ${second.short}`;
 
   // Không tải được phong bì sau 6s → bỏ hiệu ứng, hiện bình thường
   useEffect(() => {
@@ -198,9 +200,9 @@ export default function Hero({ intro, onIntroDone, canStart = true, onReady }: {
 
       <h1 className="relative mt-9 flex flex-col items-center gap-[22px] font-viaoda font-light text-wine">
         <span aria-hidden className="pointer-events-none absolute left-1/2 top-[37%] -translate-x-1/2 -translate-y-1/2 font-nautigal text-[92px] font-light leading-none text-wine/15 md:text-[120px]">&amp;</span>
-        <span className="relative block text-[clamp(38px,11vw,46px)] leading-none md:text-[58px]">{wedding.groom.short}</span>
+        <span className="relative block text-[clamp(38px,11vw,46px)] leading-none md:text-[58px]">{first.short}</span>
         <span className="sr-only">&amp;</span>
-        <span className="relative block text-[clamp(38px,11vw,46px)] leading-none md:text-[58px]">{wedding.bride.short}</span>
+        <span className="relative block text-[clamp(38px,11vw,46px)] leading-none md:text-[58px]">{second.short}</span>
       </h1>
     </header>
   );

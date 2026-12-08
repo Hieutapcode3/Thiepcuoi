@@ -14,6 +14,7 @@ export type GiftAccount = {
 
 export const wedding = {
   // ---- Thông tin chung ----
+  side: "trai" as "trai" | "gai", // thiệp nhà gái: "Lễ Vu Quy", đưa cô dâu và nhà gái lên trước
   groom: { full: "Duy Nam", short: "Duy Nam", rank: "Trưởng Nam" } as Person,
   bride: { full: "Phùng Linh", short: "Phùng Linh", rank: "Út Nữ" } as Person,
   groomFamily: {

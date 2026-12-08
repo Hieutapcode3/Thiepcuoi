@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { couple } from "@/lib/site-data";
 import { hasWebGL, prefersReducedMotion } from "@/lib/gl/support";
 import type { IntroConfig } from "@/data/intro";
 import { useSite } from "@/lib/site";
@@ -118,7 +119,7 @@ export default function Invitation({ intro: introProp, startOpened = false }: { 
           <GiftBox />
           <footer className="relative z-10 flex flex-col items-center px-6 pb-10 text-center">
             <p className="max-w-sm font-body text-[13px] leading-relaxed">{wedding.thankYou}</p>
-            <p className="mt-4 font-head text-[11px] tracking-[0.2em] opacity-60">♡ {wedding.groom.short} &amp; {wedding.bride.short}</p>
+            <p className="mt-4 font-head text-[11px] tracking-[0.2em] opacity-60">♡ {couple(wedding)[0].short} &amp; {couple(wedding)[1].short}</p>
           </footer>
         </div>
       )}

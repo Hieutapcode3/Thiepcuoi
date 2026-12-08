@@ -1,4 +1,5 @@
 "use client";
+import { couple } from "@/lib/site-data";
 import { useWedding } from "@/lib/site";
 import { parseDate } from "@/lib/dates";
 import { useEffect, useRef, useState } from "react";
@@ -90,9 +91,9 @@ export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = t
         </div>
         <div className="relative flex flex-col items-center px-6 pt-[112px] text-center md:pt-24">
           <h1 className="w-full font-viaoda font-normal">
-            <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{wedding.groom.short}</span>
+            <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{couple(wedding)[0].short}</span>
             <span className="block w-full text-[18px] leading-none md:text-[20px]">&amp;</span>
-            <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{wedding.bride.short}</span>
+            <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{couple(wedding)[1].short}</span>
           </h1>
           <div className="mt-[7px] flex items-center justify-center gap-3 md:mt-2">
             <span className="h-px w-10" style={{ background: "linear-gradient(to right, transparent, #511419)" }} />

@@ -1,16 +1,11 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { siteMetadata } from "@/lib/metadata";
 import { loadSite } from "@/lib/site-store";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { wedding } = await loadSite();
-  const names = `${wedding.groom.short} & ${wedding.bride.short}`;
-  return {
-    title: `Thiệp cưới ${names}`,
-    description: `Trân trọng kính mời bạn tới dự lễ cưới của ${names}`,
-    openGraph: { title: `Thiệp cưới ${names}`, type: "website", locale: "vi_VN" },
-  };
+export async function generateMetadata() {
+  return siteMetadata((await loadSite())!); // thiệp chính luôn có nội dung
 }
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#511419" };
 

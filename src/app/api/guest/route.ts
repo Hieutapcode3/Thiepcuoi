@@ -4,6 +4,8 @@
 //   GOOGLE_SCRIPT_SECRET = (trùng SECRET trong google-apps-script/Code.gs)
 // Chưa cài biến môi trường → trả 503, thiệp tự quay về lưu tạm trên máy khách như cũ.
 
+import { cardParam } from "@/lib/card";
+
 export const dynamic = "force-dynamic";
 
 const URL_ = process.env.GOOGLE_SCRIPT_URL;
@@ -12,10 +14,12 @@ const SECRET = process.env.GOOGLE_SCRIPT_SECRET;
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-export async function GET() {
+export async function GET(req: Request) {
   if (!URL_ || !SECRET) return json({ ok: false, error: "not configured" }, 503);
+  const card = cardParam(req);
+  if (card === null) return json({ ok: false, error: "bad card" }, 400);
   try {
-    const r = await fetch(`${URL_}?action=wishes&secret=${encodeURIComponent(SECRET)}`, { cache: "no-store", redirect: "follow" });
+    const r = await fetch(`${URL_}?action=wishes&card=${card}&secret=${encodeURIComponent(SECRET)}`, { cache: "no-store", redirect: "follow" });
     const d = await r.json();
     if (!d.ok) return json({ ok: false, error: d.error ?? "script error" }, 502);
     return json({ ok: true, wishes: d.wishes });
@@ -26,6 +30,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!URL_ || !SECRET) return json({ ok: false, error: "not configured" }, 503);
+  const card = cardParam(req);
+  if (card === null) return json({ ok: false, error: "bad card" }, 400);
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
 
@@ -48,7 +54,7 @@ export async function POST(req: Request) {
     const r = await fetch(URL_, {
       method: "POST",
       headers: { "content-type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...payload, secret: SECRET }),
+      body: JSON.stringify({ ...payload, card, secret: SECRET }),
       redirect: "follow",
       cache: "no-store",
     });

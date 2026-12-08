@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { couple } from "@/lib/site-data";
 import { useWedding } from "@/lib/site";
 import { monthGrid, pad, parseDate, toEpoch, weekdayVi } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/calendar";
@@ -73,9 +74,10 @@ export default function Reception() {
   const r = wedding.reception;
   const { y, m, d } = parseDate(r.date);
   const target = toEpoch(r.date, r.time, wedding.tzOffsetHours);
+  const names = couple(wedding).map((p) => p.full).join(" & ");
   const cal = {
-    title: `Đám cưới ${wedding.groom.full} & ${wedding.bride.full}`,
-    details: `Tiệc cưới của ${wedding.groom.full} & ${wedding.bride.full} tại ${r.venueName}, ${r.address}`,
+    title: `Đám cưới ${names}`,
+    details: `Tiệc cưới của ${names} tại ${r.venueName}, ${r.address}`,
     location: `${r.venueName}, ${r.address}`,
     date: r.date, time: r.time, durationHours: r.durationHours, tzOffsetHours: wedding.tzOffsetHours,
   };

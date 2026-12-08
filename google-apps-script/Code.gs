@@ -9,8 +9,8 @@
 const SECRET = "doi-chuoi-bi-mat-nay";
 
 const SHEETS = {
-  rsvp: { name: "XacNhanThamDu", header: ["Thời gian", "Tên", "Tham dự", "ISO"] },
-  wish: { name: "LoiChuc", header: ["Thời gian", "Tên", "Lời chúc", "ISO", "Hiển thị (bỏ trống = hiện, gõ 'an' = ẩn)"] },
+  rsvp: { name: "XacNhanThamDu", header: ["Thời gian", "Tên", "Tham dự", "ISO", "Thiệp (trống = thiệp chính)"] },
+  wish: { name: "LoiChuc", header: ["Thời gian", "Tên", "Lời chúc", "ISO", "Hiển thị (bỏ trống = hiện, gõ 'an' = ẩn)", "Thiệp (trống = thiệp chính)"] },
 };
 
 function sheet_(kind) {
@@ -22,6 +22,8 @@ function sheet_(kind) {
     sh.appendRow(cfg.header);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, cfg.header.length).setFontWeight("bold");
+  } else if (sh.getLastColumn() < cfg.header.length) {
+    sh.getRange(1, 1, 1, cfg.header.length).setValues([cfg.header]).setFontWeight("bold"); // bảng cũ thiếu cột mới
   }
   return sh;
 }
@@ -48,7 +50,7 @@ function doGet(e) {
   if (p.action !== "wishes") return json_({ ok: false, error: "unknown action" });
   const rows = sheet_("wish").getDataRange().getValues().slice(1);
   const wishes = rows
-    .filter((r) => r[1] && r[2] && String(r[4] || "").toLowerCase() !== "an")
+    .filter((r) => r[1] && r[2] && String(r[4] || "").toLowerCase() !== "an" && String(r[5] || "") === (p.card || ""))
     .map((r) => ({ name: String(r[1]), message: String(r[2]), createdAt: String(r[3]) }))
     .reverse()
     .slice(0, 300);
@@ -65,9 +67,9 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     if (body.type === "rsvp") {
-      sheet_("rsvp").appendRow([vnTime_(now), clean_(body.name, 120), body.attending === "yes" ? "Có" : "Không", now.toISOString()]);
+      sheet_("rsvp").appendRow([vnTime_(now), clean_(body.name, 120), body.attending === "yes" ? "Có" : "Không", now.toISOString(), clean_(body.card, 40)]);
     } else if (body.type === "wish") {
-      sheet_("wish").appendRow([vnTime_(now), clean_(body.name, 120), clean_(body.message, 2000), now.toISOString(), ""]);
+      sheet_("wish").appendRow([vnTime_(now), clean_(body.name, 120), clean_(body.message, 2000), now.toISOString(), "", clean_(body.card, 40)]);
     } else {
       return json_({ ok: false, error: "unknown type" });
     }

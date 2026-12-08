@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { upload } from "@vercel/blob/client";
 import Invitation from "../Invitation";
 import { SiteProvider } from "@/lib/site";
+import { currentCard, isCard } from "@/lib/card";
 import type { SiteData } from "@/lib/site-data";
 import { BANK_BIN } from "@/lib/vietqr";
 
@@ -69,17 +70,21 @@ export default function AdminEditor() {
   const [panel, setPanel] = useState(true);
   const [mode, setMode] = useState<"edit" | "play">("edit");
   const [run, setRun] = useState(0);
+  const [card, setCard] = useState(""); // "" = thiệp chính
+  const [cards, setCards] = useState<string[]>([]);
 
   const dirty = !!site && JSON.stringify(site) !== JSON.stringify(saved);
 
   const login = async (password: string) => {
     setLoginErr("");
     try {
-      const r = await fetch("/api/admin/site", { headers: { "x-admin-password": password }, cache: "no-store" });
+      const c = currentCard();
+      const r = await fetch(`/api/admin/site?card=${c}`, { headers: { "x-admin-password": password }, cache: "no-store" });
       const d = await r.json();
       if (!d.ok) { setLoginErr(d.error || "Không đăng nhập được"); sessionStorage.removeItem(PW_KEY); return; }
       try { sessionStorage.setItem(PW_KEY, password); } catch {}
-      setPw(password); setSite(d.site); setSaved(d.site); setStorage(d.storage); setAuthed(true);
+      setCard(c); setCards(d.cards);
+      setPw(password); setSite(d.site); setSaved(d.exists ? d.site : null); setStorage(d.storage); setAuthed(true);
     } catch {
       setLoginErr("Lỗi mạng, thử lại");
     }
@@ -103,11 +108,12 @@ export default function AdminEditor() {
     if (!site) return;
     setStatus({ kind: "busy", text: "Đang lưu…" });
     try {
-      const r = await fetch("/api/admin/site", { method: "POST", headers: { "content-type": "application/json", "x-admin-password": pw }, body: JSON.stringify(site) });
+      const r = await fetch(`/api/admin/site?card=${card}`, { method: "POST", headers: { "content-type": "application/json", "x-admin-password": pw }, body: JSON.stringify(site) });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error);
       setSaved(site);
-      setStatus({ kind: "ok", text: "Đã lưu ✓ Trang chính đã cập nhật" });
+      if (card && !cards.includes(card)) setCards([...cards, card]);
+      setStatus({ kind: "ok", text: `Đã lưu ✓ Link thiệp: ${location.origin}/${card}` });
     } catch (e) {
       setStatus({ kind: "err", text: (e as Error).message || "Lưu thất bại" });
     }
@@ -203,6 +209,13 @@ export default function AdminEditor() {
   );
 
   const w = site.wedding;
+  const openCard = (c: string) => { location.href = c ? `/admin?card=${c}` : "/admin"; };
+  const newCard = () => {
+    const c = prompt("Mã thiệp mới (chữ thường không dấu, số, dấu -). Ví dụ: nha-gai")?.trim();
+    if (!c) return;
+    if (!isCard(c)) return alert("Mã không hợp lệ. Chỉ dùng chữ thường không dấu, số và dấu -");
+    openCard(c);
+  };
 
   return (
     <>
@@ -222,6 +235,26 @@ export default function AdminEditor() {
                 Chưa bật Vercel Blob nên chỉ xem thử được, chưa lưu hay tải ảnh lên được. Xem README mục “Trang chỉnh sửa /admin”.
               </p>
             )}
+
+            <div className="space-y-2 border-b border-neutral-200 py-3">
+              <div className="flex items-center gap-2">
+                <select value={card} onChange={(e) => openCard(e.target.value)} className={inputCls} aria-label="Chọn thiệp">
+                  <option value="">Thiệp chính ( / )</option>
+                  {[...new Set([...cards, card])].filter(Boolean).map((c) => <option key={c} value={c}>/{c}</option>)}
+                </select>
+                <button type="button" className={`${btnCls} shrink-0`} onClick={newCard}>+ Thiệp mới</button>
+              </div>
+              {saved
+                ? <a href={`/${card}`} target="_blank" className="block text-[12px] underline">Mở thiệp /{card}</a>
+                : <p className="text-[12px] text-amber-700">Thiệp mới, đang sao chép từ thiệp chính. Bấm Lưu để tạo link /{card}. Nhớ kiểm tra số tài khoản.</p>}
+              <label className="block">
+                <span className="mb-0.5 block text-[11px] text-neutral-500">Kiểu thiệp</span>
+                <select value={w.side} onChange={(e) => set(["wedding", "side"], e.target.value)} className={inputCls}>
+                  <option value="trai">Nhà trai (Lễ Thành Hôn)</option>
+                  <option value="gai">Nhà gái (Lễ Vu Quy)</option>
+                </select>
+              </label>
+            </div>
 
             {section("Cô dâu & chú rể", <>
               {row(field("Chú rể – tên đầy đủ", ["wedding", "groom", "full"]), field("Chú rể – tên ngắn", ["wedding", "groom", "short"]))}
@@ -390,7 +423,7 @@ export default function AdminEditor() {
               )}
             </div>
             <div className="flex gap-2">
-              <button type="button" className={`${btnCls} py-2`} disabled={!dirty} onClick={() => { if (confirm("Bỏ mọi thay đổi chưa lưu?")) setSite(saved); }}>Hoàn tác</button>
+              <button type="button" className={`${btnCls} py-2`} disabled={!dirty || !saved} onClick={() => { if (confirm("Bỏ mọi thay đổi chưa lưu?")) setSite(saved); }}>Hoàn tác</button>
               <button type="button" disabled={!dirty || !storage || status?.kind === "busy" || !!busy} onClick={save}
                 className="flex-1 rounded-md bg-[#6e1a20] py-2 text-[13px] font-semibold text-white hover:bg-[#511419] disabled:opacity-40">
                 {dirty ? "💾 Lưu & cập nhật thiệp" : "Đã lưu"}

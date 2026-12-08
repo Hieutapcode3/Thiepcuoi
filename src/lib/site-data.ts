@@ -18,6 +18,9 @@ function merge<T>(base: T, over: unknown): T {
   return out as T;
 }
 
+/** Tên đứng trước / đứng sau: thiệp nhà gái đưa cô dâu lên trước */
+export const couple = (w: Wedding) => (w.side === "gai" ? [w.bride, w.groom] : [w.groom, w.bride]);
+
 export function mergeSite(raw: unknown): SiteData {
   const r = isObj(raw) ? raw : {};
   return { wedding: merge(defaultSite.wedding, r.wedding), intro: merge(defaultSite.intro, r.intro) };

@@ -58,6 +58,12 @@ Three.js được nạp riêng (`next/dynamic`, chỉ ở trình duyệt) nên k
 Chạy thử trên máy: tạo file `.env.local` với 2 biến trên rồi `npm run dev`.
 Sửa Code.gs sau này: **Triển khai → Quản lý triển khai → ✏ → Phiên bản: Mới** (giữ nguyên URL).
 
+## Nhiều thiệp trên một web
+
+- Vào `/admin` → **+ Thiệp mới** → nhập mã (vd. `nha-gai`) → sửa nội dung → **Lưu**. Link thiệp là `https://<tên-miền>/nha-gai`.
+- Thiệp chính vẫn ở `/`. Mật khẩu `/admin` dùng chung cho mọi thiệp.
+- Lời chúc và xác nhận tham dự tách theo thiệp (cột "Thiệp" trong Sheet). Sau khi đổi `Code.gs` phải triển khai **phiên bản mới**.
+
 ## Trang chỉnh sửa /admin (sửa chữ, ảnh, nhạc, hiệu ứng không cần code)
 
 1. Cài gói: `npm i @vercel/blob`
