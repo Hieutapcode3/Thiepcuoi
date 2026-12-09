@@ -5,6 +5,7 @@ import { couple } from "@/lib/site-data";
 import { hasWebGL, prefersReducedMotion } from "@/lib/gl/support";
 import type { IntroConfig } from "@/data/intro";
 import { useSite } from "@/lib/site";
+import { fontScaleOf } from "@/lib/site-data";
 import { themeVars } from "@/lib/theme";
 import Cover from "./Cover";
 import Hero from "./Hero";
@@ -103,28 +104,33 @@ export default function Invitation({ intro: introProp, startOpened = false }: { 
     setTimeout(() => setOpened(true), 150); // để hiệu ứng con dấu kịp chạy trước
   };
 
+  // Bọc một phần thiệp để đặt cỡ chữ riêng (display: contents → không đổi bố cục)
+  const fs = (part: keyof typeof wedding.fontScale, node: React.ReactNode) => (
+    <div style={{ display: "contents", ["--fs" as string]: fontScaleOf(wedding, part) }}>{node}</div>
+  );
+
   return (
     <main className="min-h-screen bg-[rgb(var(--c-outside))] text-wine" style={vars as React.CSSProperties}>
       <div className="paper-bg relative mx-auto min-h-screen w-full max-w-[900px] overflow-clip md:border md:border-wine/[.13]">
       {hasMusic && <audio ref={audio} src={wedding.music.url} loop preload="auto" />}
-      {showCover && <Cover onStart={start} onReveal={() => setOpened(true)} onDone={() => setShowCover(false)} canLeave={pageReady} onLeave={onCoverLeave} />}
+      {showCover && fs("cover", <Cover onStart={start} onReveal={() => setOpened(true)} onDone={() => setShowCover(false)} canLeave={pageReady} onLeave={onCoverLeave} />)}
       {opened && (
         <div className={`${intro.enabled ? "" : "page-in "}relative overflow-x-clip`}>
           {/* Hình kiến trúc cổ điển mờ làm nền (tự vẽ) */}
           {[["3.4%", "170%"], ["27.5%", "150%"], ["52%", "158%"], ["bottom", "155%"]].map(([top, w]) => (
             <img key={top} src="/art/castle-background.webp" alt="" aria-hidden className="pointer-events-none absolute left-1/2 z-0 max-w-none -translate-x-1/2 opacity-[0.1]" style={{ ...(top === "bottom" ? { bottom: 0 } : { top }), width: `min(${w}, 900px)` }} />
           ))}
-          <Hero intro={intro.enabled ? intro : null} canStart={!showCover} onReady={() => setPageReady(true)} />
-          <Info />
-          <Album />
-          <Reception />
-          <Venue />
-          <Guestbook />
-          <GiftBox />
-          <footer className="relative z-10 flex flex-col items-center px-6 pb-10 text-center">
-            <p className="max-w-sm font-body text-[13px] leading-relaxed">{wedding.thankYou}</p>
-            <p className="mt-4 font-head text-[11px] tracking-[0.2em] opacity-60">♡ {couple(wedding)[0].short} &amp; {couple(wedding)[1].short}</p>
-          </footer>
+          {fs("hero", <Hero intro={intro.enabled ? intro : null} canStart={!showCover} onReady={() => setPageReady(true)} />)}
+          {fs("info", <Info />)}
+          {fs("album", <Album />)}
+          {fs("reception", <Reception />)}
+          {fs("venue", <Venue />)}
+          {fs("guestbook", <Guestbook />)}
+          {fs("gift", <GiftBox />)}
+          {fs("footer", <footer className="relative z-10 flex flex-col items-center px-6 pb-10 text-center">
+            <p className="max-w-sm font-body text-[length:calc(13px*var(--fs,1))] leading-relaxed">{wedding.thankYou}</p>
+            <p className="mt-4 font-head text-[length:calc(11px*var(--fs,1))] tracking-[0.2em] opacity-60">♡ {couple(wedding)[0].short} &amp; {couple(wedding)[1].short}</p>
+          </footer>)}
         </div>
       )}
       {opened && ambient && <AmbientScene />}

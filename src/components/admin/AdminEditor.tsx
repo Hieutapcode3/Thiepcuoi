@@ -4,7 +4,7 @@ import { upload } from "@vercel/blob/client";
 import Invitation from "../Invitation";
 import { SiteProvider } from "@/lib/site";
 import { currentCard, isCard } from "@/lib/card";
-import { defaultSite, mergeSite, type SiteData } from "@/lib/site-data";
+import { defaultSite, mergeSite, venueLine, type SiteData } from "@/lib/site-data";
 import { BANK_BIN, bankFromBin, parseVietQR } from "@/lib/vietqr";
 import { decodeQrImage } from "@/lib/qr-decode";
 import { isShortMapsLink, mapQueryFromText } from "@/lib/maps";
@@ -88,6 +88,12 @@ function colorOwnerAt(el: Element): keyof ThemeColors | null {
   }
   return null;
 }
+
+const FONT_PARTS: [keyof SiteData["wedding"]["fontScale"], string][] = [
+  ["all", "Toàn bộ thiệp"], ["cover", "Trang bìa"], ["hero", "Đầu thiệp (Save the date, tên)"], ["info", "Thông tin hai gia đình"],
+  ["album", "Album ảnh"], ["reception", "Thông tin tiệc cưới, lịch"], ["venue", "Địa điểm & bản đồ"], ["guestbook", "Sổ lưu bút"],
+  ["gift", "Mừng cưới"], ["footer", "Lời cảm ơn cuối thiệp"],
+];
 
 const fmt = (v: number, unit?: string) => (unit === "%" ? `${Math.round(v * 100)}%` : unit === "×" ? `${v.toFixed(2)}×` : `${v}${unit ?? ""}`);
 
@@ -466,21 +472,10 @@ export default function AdminEditor() {
                       <button type="button" className="shrink-0 text-neutral-500 underline" onClick={() => set(["wedding", "reception", "mapQuery"], "")}>Bỏ ghim</button></p>
                   : <p className="text-[11px] text-neutral-400">Chưa ghim: bản đồ đang tìm theo tên nhà hàng + địa chỉ.</p>}
                 <iframe title="Xem trước bản đồ" loading="lazy" className="h-36 w-full rounded border-0 bg-neutral-100"
-                  src={`https://www.google.com/maps?q=${encodeURIComponent(w.reception.mapQuery || `${w.reception.venueName}, ${w.reception.address}`)}${w.reception.mapQuery ? "&z=16" : ""}&output=embed`} />
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(w.reception.mapQuery || venueLine(w.reception))}${w.reception.mapQuery ? "&z=16" : ""}&output=embed`} />
                 <p className="text-[11px] text-neutral-400">Cách lấy link: mở Google Maps, tìm nhà hàng, bấm Chia sẻ → Sao chép đường liên kết.</p>
               </div>
             </>)}
-
-            {section("Lịch trình tiệc", listEditor(["wedding", "schedule"], (i) => <>
-              {row(field("Giờ", ["wedding", "schedule", i, "time"], "time"),
-                <label key="icon" className="block">
-                  <span className="mb-0.5 block text-[11px] text-neutral-500">Biểu tượng</span>
-                  <select value={val(["wedding", "schedule", i, "icon"]) ?? ""} onChange={(e) => set(["wedding", "schedule", i, "icon"], e.target.value || undefined)} className={inputCls}>
-                    <option value="">(không)</option><option value="camera">Máy ảnh</option><option value="cake">Bánh cưới</option><option value="dish">Món ăn</option><option value="toast">Nâng ly</option>
-                  </select>
-                </label>)}
-              {field("Nội dung", ["wedding", "schedule", i, "title"])}
-            </>, { time: "", title: "", icon: undefined }))}
 
             {section("Ảnh cưới", <>
               <p className="text-[11px] font-medium text-neutral-600">Ảnh trong phong bì</p>
@@ -529,21 +524,10 @@ export default function AdminEditor() {
               <p className="text-[11px] text-neutral-400">Nên dùng file ≤ 5 MB cho khách mở nhanh. Bấm “Xem thử như khách” để nghe.</p>
             </>)}
 
-            {section("Lời nhắn & trang phục", <>
+            {section("Lời nhắn", <>
               {field("Câu trích dẫn", ["wedding", "heroQuote"])}
               {field("Lời chào", ["wedding", "welcome"])}
               {field("Lời cảm ơn cuối thiệp", ["wedding", "thankYou"], "textarea")}
-              {field("Trang phục", ["wedding", "dressCode"])}
-              <span className="block text-[11px] text-neutral-500">Bảng màu gợi ý</span>
-              <div className="flex flex-wrap items-center gap-2">
-                {w.dressPalette.map((c, i) => (
-                  <span key={i} className="flex items-center gap-0.5">
-                    <input type="color" value={c} onChange={(e) => set(["wedding", "dressPalette", i], e.target.value)} className="h-7 w-9 cursor-pointer rounded border border-neutral-300" aria-label={`Màu ${i + 1}`} />
-                    <button type="button" className="text-[11px] text-neutral-400 hover:text-red-600" onClick={() => set(["wedding", "dressPalette"], w.dressPalette.filter((_, j) => j !== i))} aria-label="Xoá màu">✕</button>
-                  </span>
-                ))}
-                {w.dressPalette.length < 5 && <button type="button" className={btnCls} onClick={() => set(["wedding", "dressPalette"], [...w.dressPalette, "#c9a24a"])}>+ Màu</button>}
-              </div>
             </>)}
 
             {section("Mừng cưới (tài khoản ngân hàng)", <>
@@ -579,6 +563,17 @@ export default function AdminEditor() {
                 <p className="text-[11px] text-neutral-400">Phong bì, hoa, lâu đài và hộp quà 3D là ảnh vẽ sẵn nên giữ màu gốc.</p>
               </div>
             </details>
+
+            {section("Cỡ chữ", <>
+              {FONT_PARTS.map(([k, label]) => (
+                <label key={k} className={`block ${k === "all" ? "border-b border-neutral-200 pb-2" : ""}`}>
+                  <span className="flex justify-between text-[11px] text-neutral-500"><span className={k === "all" ? "font-semibold text-neutral-700" : ""}>{label}</span><b>{Math.round((w.fontScale[k] ?? 1) * 100)}%</b></span>
+                  <input type="range" min={0.7} max={1.5} step={0.05} value={w.fontScale[k] ?? 1} onChange={(e) => set(["wedding", "fontScale", k], parseFloat(e.target.value))} className="w-full accent-[#6e1a20]" />
+                </label>
+              ))}
+              <button type="button" className={btnCls} onClick={() => set(["wedding", "fontScale"], defaultSite.wedding.fontScale)}>Về cỡ chữ gốc</button>
+              <p className="text-[11px] text-neutral-400">“Toàn bộ thiệp” nhân thêm cho mọi phần. Chữ to quá có thể làm dòng tràn trên điện thoại, hãy xem thử ở khung bên phải.</p>
+            </>)}
 
             {section("Sổ lưu bút", <>
               <p className="text-[11px] font-medium text-neutral-600">Lời chúc có sẵn</p>

@@ -61,7 +61,9 @@ export const wedding = {
     paper: "#fff7eb", // nền giấy của thiệp
     outside: "#ffffff", // nền hai bên thiệp
   } as ThemeColors,
-  dressCode: "Trang phục dự tiệc",
+  // ---- Cỡ chữ (1 = gốc, 1.2 = to hơn 20%). "all" nhân cho cả thiệp ----
+  fontScale: { all: 1, cover: 1, hero: 1, info: 1, album: 1, reception: 1, venue: 1, guestbook: 1, gift: 1, footer: 1 },
+  dressCode: "Trang phục dự tiệc", // (không còn hiện trên thiệp)
   dressPalette: ["#511419", "#8b3a44", "#c9a24a", "#ece4d8"], // bảng màu gợi ý (đổi tuỳ ý, tối đa 5)
   // icon: "camera" | "cake" | "dish" | "toast" | undefined
   schedule: [

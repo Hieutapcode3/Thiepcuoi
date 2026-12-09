@@ -43,7 +43,7 @@ export default function Guestbook() {
           <textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={10000} required rows={3} placeholder="Nhập lời chúc*" className="w-full resize-none rounded-xl border border-wine/70 bg-transparent px-4 py-2 font-body text-base text-wine placeholder:text-wine/50 focus:outline-none focus:ring-2 focus:ring-wine sm:text-sm" />
           <div className="mt-2 flex items-center justify-between">
             <button type="button" title="Gợi ý lời chúc" onClick={() => setSugg(pick(wedding.wishSuggestions, 5))} className="ml-14 rounded-lg bg-wine/10 p-2 leading-none transition-transform hover:scale-110">🪄</button>
-            <button type="submit" disabled={busy} className="rounded-full bg-wine px-6 py-2.5 font-head text-[12px] font-bold tracking-[0.12em] text-cream disabled:opacity-50">GỬI LỜI CHÚC</button>
+            <button type="submit" disabled={busy} className="rounded-full bg-wine px-6 py-2.5 font-head text-[length:calc(12px*var(--fs,1))] font-bold tracking-[0.12em] text-cream disabled:opacity-50">GỬI LỜI CHÚC</button>
           </div>
         </form>
         </div>
@@ -52,10 +52,10 @@ export default function Guestbook() {
           {wishes.map((w, i) => (
             <div key={i} className="rounded-xl border border-wine/30 bg-white/40 px-3.5 py-3">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="font-body text-[13px] font-bold">{w.name}</span>
-                <span className="whitespace-nowrap font-ui text-[10px] opacity-60">{formatWishTime(w.createdAt)}</span>
+                <span className="font-body text-[length:calc(13px*var(--fs,1))] font-bold">{w.name}</span>
+                <span className="whitespace-nowrap font-ui text-[length:calc(10px*var(--fs,1))] opacity-60">{formatWishTime(w.createdAt)}</span>
               </div>
-              <p className="mt-1.5 break-words font-body text-[13px] leading-relaxed">{w.message}</p>
+              <p className="mt-1.5 break-words font-body text-[length:calc(13px*var(--fs,1))] leading-relaxed">{w.message}</p>
             </div>
           ))}
         </div>

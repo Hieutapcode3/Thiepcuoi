@@ -78,7 +78,7 @@ export default function GiftBox() {
       <Modal open={phase === "open"} onClose={close} label="Hộp quà mừng">
         <h2 className="mb-2 text-center font-head text-lg font-bold tracking-widest">HỘP QUÀ MỪNG</h2>
         {wedding.gifts.map((g) => <Account key={g.owner} g={g} />)}
-        <p className="mt-2 text-center text-[11px] opacity-60">Mã QR theo chuẩn VietQR, quét bằng ứng dụng ngân hàng.</p>
+        <p className="mt-2 text-center text-[length:calc(11px*var(--fs,1))] opacity-60">Mã QR theo chuẩn VietQR, quét bằng ứng dụng ngân hàng.</p>
       </Modal>
     </div>
   );

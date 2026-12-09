@@ -88,6 +88,10 @@ export default function AlbumRing3D({ photos, index, onIndex, onOpen, onHold, on
       const viewH = CARD_H / 0.9;
       const camDist = viewH / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       camera.position.set(0, 0.02, R + camDist);
+      // Lùi camera đủ xa để hai ảnh bên cạnh nằm gọn trong khung, chừa lề hai bên (khung hẹp / điện thoại)
+      const sideSpan = (R * Math.sin(Math.min(step, Math.PI / 2)) + CARD_W / 2) * 1.18;
+      const tanHalf = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+      const fitCamera = () => { camera.position.z = R + Math.max(camDist, sideSpan / (tanHalf * (st.size.w / Math.max(1, st.size.h)))); };
 
       // ---- trạng thái xoay ----
       let rot = -index * step; // góc hiện tại (rad): ảnh i ở giữa khi rot = -i * step
@@ -175,6 +179,7 @@ export default function AlbumRing3D({ photos, index, onIndex, onOpen, onHold, on
       // ---- khung hình ----
       const appear = { t: 0 };
       st.onFrame = (dt, t) => {
+        fitCamera();
         appear.t += dt;
         if (!dragging) {
           rot += (target - rot) * (1 - Math.exp(-5.5 * dt));

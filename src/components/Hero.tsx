@@ -176,7 +176,7 @@ export default function Hero({ intro, onIntroDone, canStart = true, onReady }: {
           style={{ opacity: c.dim, background: c.dimColor, backdropFilter: c.blur ? `blur(${c.blur}px)` : undefined, WebkitBackdropFilter: c.blur ? `blur(${c.blur}px)` : undefined }}
         />
       )}
-      <p className="font-cormorant text-[15px] font-semibold uppercase tracking-[0.16em] text-[rgb(var(--c-wine))] md:text-[18px]">SAVE THE DATE</p>
+      <p className="font-cormorant text-[length:calc(15px*var(--fs,1))] font-semibold uppercase tracking-[0.16em] text-[rgb(var(--c-wine))] md:text-[length:calc(18px*var(--fs,1))]">SAVE THE DATE</p>
 
       <div
         ref={envRef}
@@ -199,10 +199,10 @@ export default function Hero({ intro, onIntroDone, canStart = true, onReady }: {
       </div>
 
       <h1 className="relative mt-9 flex flex-col items-center gap-[22px] font-viaoda font-light text-wine">
-        <span aria-hidden className="pointer-events-none absolute left-1/2 top-[37%] -translate-x-1/2 -translate-y-1/2 font-nautigal text-[92px] font-light leading-none text-wine/15 md:text-[120px]">&amp;</span>
-        <span className="relative block text-[clamp(38px,11vw,46px)] leading-none md:text-[58px]">{first.short}</span>
+        <span aria-hidden className="pointer-events-none absolute left-1/2 top-[37%] -translate-x-1/2 -translate-y-1/2 font-nautigal text-[length:calc(92px*var(--fs,1))] font-light leading-none text-wine/15 md:text-[length:calc(120px*var(--fs,1))]">&amp;</span>
+        <span className="relative block text-[length:calc(clamp(38px,11vw,46px)*var(--fs,1))] leading-none md:text-[length:calc(58px*var(--fs,1))]">{first.short}</span>
         <span className="sr-only">&amp;</span>
-        <span className="relative block text-[clamp(38px,11vw,46px)] leading-none md:text-[58px]">{second.short}</span>
+        <span className="relative block text-[length:calc(clamp(38px,11vw,46px)*var(--fs,1))] leading-none md:text-[length:calc(58px*var(--fs,1))]">{second.short}</span>
       </h1>
     </header>
   );

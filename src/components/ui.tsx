@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 /** Tiêu đề khối: dùng trên nền kem (wine) hoặc trên khối đỏ (cream) */
 export function SectionTitle({ children, onDark = false, className = "" }: { children: ReactNode; onDark?: boolean; className?: string }) {
   return (
-    <h2 className={`font-head font-bold tracking-[0.03em] text-[18px] md:text-[20px] uppercase ${onDark ? "text-cream" : "text-wine"} ${className}`}>
+    <h2 className={`font-head font-bold tracking-[0.03em] text-[length:calc(18px*var(--fs,1))] md:text-[length:calc(20px*var(--fs,1))] uppercase ${onDark ? "text-cream" : "text-wine"} ${className}`}>
       {children}
     </h2>
   );

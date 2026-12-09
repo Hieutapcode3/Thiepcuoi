@@ -18,7 +18,7 @@ export default function MusicButton({ playing, onToggle, volume, onVolume }: { p
             onChange={(e) => onVolume(parseFloat(e.target.value))}
             className="h-1 w-28 cursor-pointer accent-[rgb(var(--c-gold))]"
           />
-          <span aria-hidden className="w-8 text-right font-head text-[11px]">{Math.round(volume * 100)}%</span>
+          <span aria-hidden className="w-8 text-right font-head text-[length:calc(11px*var(--fs,1))]">{Math.round(volume * 100)}%</span>
         </div>
       )}
       <div className="flex items-center gap-2">

@@ -91,17 +91,17 @@ export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = t
         </div>
         <div className="relative flex flex-col items-center px-6 pt-[112px] text-center md:pt-24">
           <h1 className="w-full font-viaoda font-normal">
-            <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{couple(wedding)[0].short}</span>
-            <span className="block w-full text-[18px] leading-none md:text-[20px]">&amp;</span>
-            <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{couple(wedding)[1].short}</span>
+            <span className="block w-full text-[length:calc(30px*var(--fs,1))] leading-[calc(38px*var(--fs,1))] md:text-[length:calc(36px*var(--fs,1))] md:leading-[calc(45px*var(--fs,1))]">{couple(wedding)[0].short}</span>
+            <span className="block w-full text-[length:calc(18px*var(--fs,1))] leading-none md:text-[length:calc(20px*var(--fs,1))]">&amp;</span>
+            <span className="block w-full text-[length:calc(30px*var(--fs,1))] leading-[calc(38px*var(--fs,1))] md:text-[length:calc(36px*var(--fs,1))] md:leading-[calc(45px*var(--fs,1))]">{couple(wedding)[1].short}</span>
           </h1>
           <div className="mt-[7px] flex items-center justify-center gap-3 md:mt-2">
             <span className="h-px w-10" style={{ background: "linear-gradient(to right, transparent, rgb(var(--c-wine)))" }} />
             <span className="text-sm leading-5 opacity-70">❦</span>
             <span className="h-px w-10" style={{ background: "linear-gradient(to left, transparent, rgb(var(--c-wine)))" }} />
           </div>
-          <p className="mt-2 font-button text-[18px] font-light leading-[27px]" style={{ color: "rgb(var(--c-wine)/.72)" }}>{d} tháng {m}, {y}</p>
-          <p className="mt-[22px] font-button text-[18px] font-light leading-[23px]" style={{ color: "rgb(var(--c-wine)/.72)" }}>Thân Mời</p>
+          <p className="mt-2 font-button text-[length:calc(18px*var(--fs,1))] font-light leading-[calc(27px*var(--fs,1))]" style={{ color: "rgb(var(--c-wine)/.72)" }}>{d} tháng {m}, {y}</p>
+          <p className="mt-[22px] font-button text-[length:calc(18px*var(--fs,1))] font-light leading-[calc(23px*var(--fs,1))]" style={{ color: "rgb(var(--c-wine)/.72)" }}>Thân Mời</p>
           <button
             onClick={start}
             disabled={opening}

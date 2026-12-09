@@ -21,6 +21,12 @@ function merge<T>(base: T, over: unknown): T {
 /** Tên đứng trước / đứng sau: thiệp nhà gái đưa cô dâu lên trước */
 export const couple = (w: Wedding) => (w.side === "gai" ? [w.bride, w.groom] : [w.groom, w.bride]);
 
+/** "Tên nhà hàng, địa chỉ" — bỏ phần trống để không thừa dấu phẩy */
+export const venueLine = (r: { venueName: string; address: string }) => [r.venueName, r.address].map((s) => s.trim()).filter(Boolean).join(", ");
+
+/** Hệ số cỡ chữ của một phần thiệp = toàn bộ × phần đó */
+export const fontScaleOf = (w: Wedding, part: keyof Wedding["fontScale"]) => (w.fontScale.all || 1) * (w.fontScale[part] || 1);
+
 export function mergeSite(raw: unknown): SiteData {
   const r = isObj(raw) ? raw : {};
   return { wedding: merge(defaultSite.wedding, r.wedding), intro: merge(defaultSite.intro, r.intro) };

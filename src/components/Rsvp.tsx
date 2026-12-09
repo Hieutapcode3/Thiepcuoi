@@ -32,7 +32,7 @@ export default function RsvpButton() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="rounded-full bg-cream px-6 py-2.5 font-head text-[13px] font-semibold tracking-[0.1em] text-wine shadow-md transition-transform hover:scale-[1.03]">
+      <button onClick={() => setOpen(true)} className="rounded-full bg-cream px-6 py-2.5 font-head text-[length:calc(13px*var(--fs,1))] font-semibold tracking-[0.1em] text-wine shadow-md transition-transform hover:scale-[1.03]">
         XÁC NHẬN THAM DỰ
       </button>
       <Modal open={open} onClose={close} label="Xác nhận tham dự">

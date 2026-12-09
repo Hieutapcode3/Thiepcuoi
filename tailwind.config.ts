@@ -16,6 +16,16 @@ const config: Config = {
         cream: "rgb(var(--c-cream) / <alpha-value>)",     // chữ trên nền đỏ, thẻ kem
         paper: "rgb(var(--c-paper) / <alpha-value>)",     // nền trang
       },
+      // Cỡ chữ nhân với --fs (chỉnh ở /admin → Cỡ chữ); không đặt --fs thì giữ nguyên cỡ gốc
+      fontSize: {
+        xs: ["calc(0.75rem * var(--fs, 1))", { lineHeight: "1rem" }],
+        sm: ["calc(0.875rem * var(--fs, 1))", { lineHeight: "1.25rem" }],
+        base: ["calc(1rem * var(--fs, 1))", { lineHeight: "1.5rem" }],
+        lg: ["calc(1.125rem * var(--fs, 1))", { lineHeight: "1.75rem" }],
+        xl: ["calc(1.25rem * var(--fs, 1))", { lineHeight: "1.75rem" }],
+        "2xl": ["calc(1.5rem * var(--fs, 1))", { lineHeight: "2rem" }],
+        "4xl": ["calc(2.25rem * var(--fs, 1))", { lineHeight: "2.5rem" }],
+      },
       fontFamily: {
         viaoda: ['"Viaoda Libre"', '"EB Garamond"', "serif"],
         script: ['"Pinyon Script"', '"Great Vibes"', "cursive"],
