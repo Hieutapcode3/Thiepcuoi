@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { upload } from "@vercel/blob/client";
 import Invitation from "../Invitation";
 import { SiteProvider } from "@/lib/site";
 import { currentCard, isCard } from "@/lib/card";
-import { defaultSite, type SiteData } from "@/lib/site-data";
+import { defaultSite, mergeSite, type SiteData } from "@/lib/site-data";
 import { BANK_BIN, bankFromBin, parseVietQR } from "@/lib/vietqr";
 import { decodeQrImage } from "@/lib/qr-decode";
 import { isShortMapsLink, mapQueryFromText } from "@/lib/maps";
@@ -17,6 +17,7 @@ import { VAR_OWNER, type ThemeColors } from "@/lib/theme";
 
 type Path = (string | number)[];
 const PW_KEY = "thiep-admin-pw";
+const DRAFT_KEY = "thiep-admin-draft:"; // + mã thiệp: bản nháp chưa lưu, giữ trên máy khi mất mạng / đóng trang
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getIn = (o: any, p: Path) => p.reduce((v, k) => v?.[k], o);
@@ -119,7 +120,12 @@ export default function AdminEditor() {
       if (!d.ok) { setLoginErr(d.error || "Không đăng nhập được"); sessionStorage.removeItem(PW_KEY); return; }
       try { sessionStorage.setItem(PW_KEY, password); } catch {}
       setCard(c); setCards(d.cards);
-      setPw(password); setSite(d.site); setSaved(d.exists ? d.site : null); setStorage(d.storage); setAuthed(true);
+      // Có bản nháp chưa lưu từ lần trước (mất mạng, đóng trang…) thì mở lại bản nháp đó
+      let draft: SiteData | null = null;
+      try { const s = localStorage.getItem(DRAFT_KEY + c); if (s) draft = mergeSite(JSON.parse(s)); } catch {}
+      const restore = !!draft && JSON.stringify(draft) !== JSON.stringify(d.site);
+      setPw(password); setSite(restore ? draft : d.site); setSaved(d.exists ? d.site : null); setStorage(d.storage); setAuthed(true);
+      if (restore) setStatus({ kind: "ok", text: "Đã mở lại các thay đổi chưa lưu từ lần trước." });
     } catch {
       setLoginErr("Lỗi mạng, thử lại");
     }
@@ -127,7 +133,7 @@ export default function AdminEditor() {
   useEffect(() => {
     let p: string | null = null;
     try { p = sessionStorage.getItem(PW_KEY); } catch {}
-    if (p) void login(p);
+    if (p) { setPw(p); void login(p); } // mất mạng thì mật khẩu vẫn nằm sẵn trong ô, có mạng bấm Đăng nhập lại
   }, []);
   useEffect(() => {
     if (!dirty) return;
@@ -215,20 +221,50 @@ export default function AdminEditor() {
     };
   }, [pick]);
 
-  const save = async () => {
-    if (!site) return;
-    setStatus({ kind: "busy", text: "Đang lưu…" });
+  const saving = useRef(false); // mỗi lúc chỉ một lượt lưu, để bản cũ không ghi đè bản mới
+  const [retry, setRetry] = useState(0);
+  const save = async (auto = false) => {
+    if (!site || saving.current) return;
+    saving.current = true;
+    const snap = site;
+    setStatus({ kind: "busy", text: auto ? "Đang tự lưu…" : "Đang lưu…" });
     try {
-      const r = await fetch(`/api/admin/site?card=${card}`, { method: "POST", headers: { "content-type": "application/json", "x-admin-password": pw }, body: JSON.stringify(site) });
+      const r = await fetch(`/api/admin/site?card=${card}`, { method: "POST", headers: { "content-type": "application/json", "x-admin-password": pw }, body: JSON.stringify(snap) });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error);
-      setSaved(site);
+      setSaved(snap);
       if (card && !cards.includes(card)) setCards([...cards, card]);
-      setStatus({ kind: "ok", text: `Đã lưu ✓ Link thiệp: ${location.origin}/${card}` });
+      const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      setStatus({ kind: "ok", text: auto ? `Đã tự lưu lúc ${time} ✓` : `Đã lưu ✓ Link thiệp: ${location.origin}/${card}` });
     } catch (e) {
-      setStatus({ kind: "err", text: (e as Error).message || "Lưu thất bại" });
+      const offline = typeof navigator !== "undefined" && !navigator.onLine;
+      setStatus({ kind: "err", text: offline
+        ? "Mất mạng: thay đổi vẫn được giữ trên máy này, sẽ tự lưu khi có mạng lại."
+        : `${auto ? "Tự lưu" : "Lưu"} thất bại: ${(e as Error).message || "lỗi không rõ"}. Sẽ thử lại sau ít giây.` });
+      if (!offline) setTimeout(() => setRetry((n) => n + 1), 15000);
+    } finally {
+      saving.current = false;
     }
   };
+
+  // Giữ bản nháp trên máy mỗi khi có thay đổi chưa lưu (mất mạng / lỡ đóng trang vẫn còn)
+  useEffect(() => {
+    if (!authed || !site) return;
+    try { if (dirty) localStorage.setItem(DRAFT_KEY + card, JSON.stringify(site)); else localStorage.removeItem(DRAFT_KEY + card); } catch {}
+  }, [site, dirty, authed, card]);
+
+  // Tự lưu lên máy chủ 2,5 giây sau lần sửa cuối. Thiệp mới (chưa có link) vẫn phải bấm Lưu lần đầu.
+  useEffect(() => {
+    if (!dirty || !storage || saved === null || busy) return;
+    const t = setTimeout(() => void save(true), 2500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [site, saved, dirty, storage, busy, retry]);
+  useEffect(() => {
+    const online = () => setRetry((n) => n + 1);
+    window.addEventListener("online", online);
+    return () => window.removeEventListener("online", online);
+  }, []);
 
   const removeCard = async () => {
     if (!confirm(`Xoá hẳn thiệp /${card}? Khách mở link này sẽ không thấy thiệp nữa. Không hoàn tác được.`)) return;
@@ -596,9 +632,9 @@ export default function AdminEditor() {
             </div>
             <div className="flex gap-2">
               <button type="button" className={`${btnCls} py-2`} disabled={!dirty || !saved} onClick={() => { if (confirm("Bỏ mọi thay đổi chưa lưu?")) setSite(saved); }}>Hoàn tác</button>
-              <button type="button" disabled={!dirty || !storage || status?.kind === "busy" || !!busy} onClick={save}
+              <button type="button" disabled={!dirty || !storage || status?.kind === "busy" || !!busy} onClick={() => void save()}
                 className="flex-1 rounded-md bg-[#6e1a20] py-2 text-[13px] font-semibold text-white hover:bg-[#511419] disabled:opacity-40">
-                {dirty ? "💾 Lưu & cập nhật thiệp" : "Đã lưu"}
+                {!dirty ? "✓ Đã lưu" : saved === null ? "💾 Lưu & tạo thiệp" : "💾 Lưu ngay"}
               </button>
             </div>
           </div>
