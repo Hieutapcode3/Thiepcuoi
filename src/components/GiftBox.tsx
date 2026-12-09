@@ -20,6 +20,7 @@ const COLORS = ["rgb(var(--c-gold))", "rgb(var(--c-crimson))", "rgb(var(--c-crea
 function Account({ g }: { g: GiftAccount }) {
   const [qr, setQr] = useState("");
   useEffect(() => {
+    if (!g.bin || !g.account) { setQr(""); return; }
     QRCode.toDataURL(buildVietQR({ bin: g.bin, account: g.account }), { width: 512, margin: 1, errorCorrectionLevel: "M" }).then(setQr).catch(() => {});
   }, [g]);
   const save = () => {
@@ -31,8 +32,10 @@ function Account({ g }: { g: GiftAccount }) {
       <p className="text-sm font-semibold">{g.owner} - {g.holder}</p>
       <p className="mt-1 text-xs opacity-70">{g.bank}</p>
       <p className="my-1 text-base font-semibold tracking-wider">{g.account}</p>
-      {qr ? <img src={qr} alt={`QR ${g.owner}`} className="mx-auto h-40 w-40 rounded-lg bg-white p-1.5" /> : <div className="mx-auto h-40 w-40 animate-pulse rounded bg-wine/10" />}
-      <button onClick={save} disabled={!qr} className="mt-2 rounded-full bg-wine px-5 py-1.5 text-xs font-semibold text-cream disabled:opacity-40">Lưu QR</button>
+      {g.bin && g.account && <>
+        {qr ? <img src={qr} alt={`QR ${g.owner}`} className="mx-auto h-40 w-40 rounded-lg bg-white p-1.5" /> : <div className="mx-auto h-40 w-40 animate-pulse rounded bg-wine/10" />}
+        <button onClick={save} disabled={!qr} className="mt-2 rounded-full bg-wine px-5 py-1.5 text-xs font-semibold text-cream disabled:opacity-40">Lưu QR</button>
+      </>}
     </div>
   );
 }

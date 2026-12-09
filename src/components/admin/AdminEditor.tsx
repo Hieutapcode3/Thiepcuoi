@@ -535,14 +535,17 @@ export default function AdminEditor() {
               {listEditor(["wedding", "gifts"], (i) => <>
                 {row(field("Của", ["wedding", "gifts", i, "owner"]),
                   field("Ngân hàng", ["wedding", "gifts", i, "bank"], "text", { list: "banks", onChange: (v) => { set(["wedding", "gifts", i, "bank"], v); if (BANK_BIN[v]) set(["wedding", "gifts", i, "bin"], BANK_BIN[v]); } }))}
-                {row(field("Số tài khoản", ["wedding", "gifts", i, "account"]), field("Mã BIN ngân hàng", ["wedding", "gifts", i, "bin"]))}
-                {field("Tên chủ tài khoản (KHÔNG DẤU)", ["wedding", "gifts", i, "holder"])}
+                {row(field("Số tài khoản", ["wedding", "gifts", i, "account"]), field("Tên chủ TK (không dấu)", ["wedding", "gifts", i, "holder"]))}
+                {/* mã ngân hàng (BIN) không cho sửa tay: lấy từ danh sách ngân hàng hoặc từ ảnh QR; hiện ra để biết QR đang chuyển về đâu */}
+                {w.gifts[i]?.bin
+                  ? <p className="mt-1 text-[11px] text-green-700">Mã QR trên thiệp chuyển về: {bankFromBin(w.gifts[i].bin) ?? `ngân hàng mã ${w.gifts[i].bin}`}</p>
+                  : <p className="mt-1 text-[11px] text-amber-700">Chưa tạo được mã QR: chọn ngân hàng trong danh sách gợi ý hoặc tải ảnh QR.</p>}
                 <label className={`${btnCls} mt-1.5 inline-block cursor-pointer`}>
                   📷 Điền tự động từ ảnh mã QR
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void readQr(f, i); }} />
                 </label>
               </>, { owner: "", bank: "", bin: "", account: "", holder: "" })}
-              <p className="text-[11px] text-neutral-400">Chọn ngân hàng trong danh sách thì mã BIN tự điền. Kiểm tra kỹ số tài khoản: khách quét mã QR sẽ chuyển vào đây.</p>
+              <p className="text-[11px] text-neutral-400">Ngân hàng không có trong danh sách gợi ý thì dùng nút đọc ảnh QR. Kiểm tra kỹ số tài khoản: khách quét mã QR sẽ chuyển vào đây.</p>
             </>)}
 
             <details id="sec-colors" className="group border-b border-neutral-200 py-2">
