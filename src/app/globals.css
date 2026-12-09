@@ -2,18 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Màu thiệp (mặc định; Invitation ghi đè theo màu chọn ở /admin, xem src/lib/theme.ts) */
+:root {
+  --c-wine: 81 20 25;
+  --c-wine-mid: 110 27 34;
+  --c-rose: 141 57 64;
+  --c-crimson: 168 50 60;
+  --c-wine-deep: 56 10 14;
+  --c-gold: 201 162 74;
+  --c-gold-light: 217 190 129;
+  --c-cream: 236 228 216;
+  --c-paper: 255 247 235;
+  --c-paper-dark: 237 223 202;
+  --c-outside: 255 255 255;
+}
+
 /* luôn chừa chỗ cho thanh cuộn → trang không bị xê dịch khi thanh cuộn hiện/ẩn (lúc mở thiệp, lúc khoá cuộn) */
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body {
-  background-color: #ffffff;
-  color: #511419;
+  background-color: rgb(var(--c-outside));
+  color: rgb(var(--c-wine));
   -webkit-font-smoothing: antialiased;
 }
 
 /* Giấy: ảnh vân giấy (public/art/paper.webp) nhân với màu kem */
 /* giống mẫu: nền kem sáng #fff7eb + vân giấy mờ 40% (multiply) */
 .paper-bg {
-  background-color: #fff7eb;
+  background-color: rgb(var(--c-paper));
   isolation: isolate;
 }
 .paper-bg::before {
@@ -28,7 +43,7 @@ body {
   mix-blend-mode: multiply;
 }
 .paper-card {
-  background-color: #ebdfcc;
+  background-color: rgb(var(--c-paper-dark));
   background-image: url("/art/paper.webp");
   background-size: 600px auto;
   background-blend-mode: multiply;
@@ -36,7 +51,7 @@ body {
 .note-card {
   background: url("/art/papernote-background.webp") center / 100% 100% no-repeat;
 }
-.wine-panel { background: linear-gradient(160deg, #5a141a 0%, #511419 55%, #461017 100%); box-shadow: 0 10px 28px rgba(56,10,14,.35); }
+.wine-panel { background: linear-gradient(160deg, rgb(var(--c-wine-mid) / .3) 0%, transparent 55%, rgb(var(--c-wine-deep) / .4) 100%), rgb(var(--c-wine)); box-shadow: 0 10px 28px rgb(var(--c-wine-deep) / .35); }
 
 /* ---- Hoa đung đưa lên xuống (dùng thuộc tính translate/rotate riêng nên không đè class rotate của Tailwind) ---- */
 @keyframes flower-bob { 0%,100% { translate: 0 0 } 50% { translate: 0 -7px } }
@@ -119,7 +134,7 @@ body {
 
 /* ---- Equalizer cho nút nhạc ---- */
 @keyframes eq { 0%,100% { height: 4px } 50% { height: 14px } }
-.eq-bar { width: 3px; border-radius: 2px; background: #ece4d8; animation: eq 1s ease-in-out infinite; }
+.eq-bar { width: 3px; border-radius: 2px; background: rgb(var(--c-cream)); animation: eq 1s ease-in-out infinite; }
 
 /* ---- Modal ---- */
 @keyframes modalScaleIn { from { opacity: 0; transform: scale(.95) } to { opacity: 1; transform: scale(1) } }
@@ -130,7 +145,7 @@ body {
 .reveal.in { opacity: 1; transform: none; }
 
 /* thanh cuộn lưu bút */
-.wine-scroll { scrollbar-width: thin; scrollbar-color: #511419 transparent; }
+.wine-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--c-wine)) transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }

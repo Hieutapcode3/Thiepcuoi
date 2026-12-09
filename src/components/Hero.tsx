@@ -176,7 +176,7 @@ export default function Hero({ intro, onIntroDone, canStart = true, onReady }: {
           style={{ opacity: c.dim, background: c.dimColor, backdropFilter: c.blur ? `blur(${c.blur}px)` : undefined, WebkitBackdropFilter: c.blur ? `blur(${c.blur}px)` : undefined }}
         />
       )}
-      <p className="font-cormorant text-[15px] font-semibold uppercase tracking-[0.16em] text-[#590310] md:text-[18px]">SAVE THE DATE</p>
+      <p className="font-cormorant text-[15px] font-semibold uppercase tracking-[0.16em] text-[rgb(var(--c-wine))] md:text-[18px]">SAVE THE DATE</p>
 
       <div
         ref={envRef}
@@ -189,10 +189,10 @@ export default function Hero({ intro, onIntroDone, canStart = true, onReady }: {
         {mode === "css" && (
           <>
             <img src="/art/envelope-background.webp" alt="" className="absolute inset-0 h-full w-full" />
-            <div className="absolute left-[35.6%] top-0 z-[1] h-[72.8%] w-[58.5%] rotate-[12deg] bg-white p-[7px] shadow-[0_6px_16px_rgba(56,10,14,.35)]">
+            <div className="absolute left-[35.6%] top-0 z-[1] h-[72.8%] w-[58.5%] rotate-[12deg] bg-white p-[7px] shadow-[0_6px_16px_rgb(var(--c-wine-deep)/.35)]">
               <img src={wedding.heroPhoto} alt={alt} className="h-full w-full object-cover" />
             </div>
-            <img src="/art/envelope-cover.webp" alt="" className="absolute inset-x-0 bottom-0 z-[3] w-full drop-shadow-[0_6px_10px_rgba(56,10,14,.35)]" />
+            <img src="/art/envelope-cover.webp" alt="" className="absolute inset-x-0 bottom-0 z-[3] w-full drop-shadow-[0_6px_10px_rgb(var(--c-wine-deep)/.35)]" />
             <Flower className="hero-flower flower-sway-rot -left-[2.2%] -top-[12.3%] z-[2] h-[87%] md:left-0 md:-top-[10%] md:h-[75%]" />
           </>
         )}

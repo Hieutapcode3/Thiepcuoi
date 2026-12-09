@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { couple } from "@/lib/site-data";
 import { hasWebGL, prefersReducedMotion } from "@/lib/gl/support";
 import type { IntroConfig } from "@/data/intro";
 import { useSite } from "@/lib/site";
+import { themeVars } from "@/lib/theme";
 import Cover from "./Cover";
 import Hero from "./Hero";
 import Info from "./Info";
@@ -29,6 +30,9 @@ function mixOverWhite(hex: string, a: number) {
 export default function Invitation({ intro: introProp, startOpened = false }: { intro?: IntroConfig; startOpened?: boolean }) {
   const { wedding, intro: siteIntro } = useSite();
   const intro = introProp ?? siteIntro;
+  // Màu thiệp → biến CSS: đặt trên <main> (có ngay khi tải trang) và trên <html> (cho hộp thoại mở ngoài <main>)
+  const vars = useMemo(() => themeVars(wedding.colors), [wedding.colors]);
+  useEffect(() => { const h = document.documentElement; for (const [k, v] of Object.entries(vars)) h.style.setProperty(k, v); }, [vars]);
   const [opened, setOpened] = useState(startOpened); // trang thiệp đã hiện
   const [showCover, setShowCover] = useState(!startOpened); // màn bìa còn trên cùng
   const [playing, setPlaying] = useState(false);
@@ -42,7 +46,7 @@ export default function Invitation({ intro: introProp, startOpened = false }: { 
     const h = document.documentElement;
     if (showCover) {
       h.style.overflow = "hidden";
-      h.style.backgroundColor = "#4a1016";
+      h.style.backgroundColor = "rgb(var(--c-wine))";
       return;
     }
     h.style.overflow = "";
@@ -52,7 +56,7 @@ export default function Invitation({ intro: introProp, startOpened = false }: { 
   const onCoverLeave = () => {
     const h = document.documentElement;
     h.style.transition = "background-color .5s ease-in-out";
-    h.style.backgroundColor = intro.enabled ? mixOverWhite(intro.dimColor, intro.dim) : "#ffffff";
+    h.style.backgroundColor = intro.enabled ? mixOverWhite(intro.dimColor, intro.dim) : "rgb(var(--c-outside))";
   };
   const [pageReady, setPageReady] = useState(false); // phong bì đầu trang đã vẽ xong → cho bìa mờ đi
   useEffect(() => {
@@ -100,8 +104,8 @@ export default function Invitation({ intro: introProp, startOpened = false }: { 
   };
 
   return (
-    <main className="min-h-screen bg-white text-wine">
-      <div className="paper-bg relative mx-auto min-h-screen w-full max-w-[900px] overflow-clip md:border md:border-[#51141922]">
+    <main className="min-h-screen bg-[rgb(var(--c-outside))] text-wine" style={vars as React.CSSProperties}>
+      <div className="paper-bg relative mx-auto min-h-screen w-full max-w-[900px] overflow-clip md:border md:border-wine/[.13]">
       {hasMusic && <audio ref={audio} src={wedding.music.url} loop preload="auto" />}
       {showCover && <Cover onStart={start} onReveal={() => setOpened(true)} onDone={() => setShowCover(false)} canLeave={pageReady} onLeave={onCoverLeave} />}
       {opened && (

@@ -24,9 +24,9 @@ const ICON_IMG: Partial<Record<Icon, string>> = { camera: "/art/camera.webp", ca
 export function ScheduleIcon({ name }: { name: Icon }) {
   const src = ICON_IMG[name];
   if (src) return <img src={src} alt="" aria-hidden draggable={false} className="h-10 w-10 shrink-0 scale-[1.35] object-contain" />;
-  const c = { fill: "none", stroke: "#c9a24a", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const c = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
-    <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0" aria-hidden>
+    <svg viewBox="0 0 40 40" className="w-10 h-10 shrink-0 text-gold" aria-hidden>
       <g {...c}><path d="M9 8h9l-1 10a3.5 3.5 0 0 1-7 0z" /><path d="M22 8h9l-1 10a3.5 3.5 0 0 1-7 0z" /><path d="M13.5 21v9M10 30h7M26.5 21v9M23 30h7" /><path d="M20 3v2M16 4l1 2M24 4l-1 2" /></g>
     </svg>
   );

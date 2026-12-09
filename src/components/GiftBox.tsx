@@ -15,7 +15,7 @@ const CONFETTI = [
   [-55, -130, 540], [46, -150, -460], [-12, -160, 620], [28, -115, -340],
   [-34, -105, 320], [58, -88, -240], [8, -170, 420], [-46, -78, -200],
 ];
-const COLORS = ["#c9a24a", "#a8323b", "#ece4d8", "#511419"];
+const COLORS = ["rgb(var(--c-gold))", "rgb(var(--c-crimson))", "rgb(var(--c-cream))", "rgb(var(--c-wine))"];
 
 function Account({ g }: { g: GiftAccount }) {
   const [qr, setQr] = useState("");

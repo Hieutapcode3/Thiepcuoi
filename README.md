@@ -78,3 +78,9 @@ Sửa Code.gs sau này: **Triển khai → Quản lý triển khai → ✏ → P
 - Chưa từng bấm Lưu → trang chính dùng nội dung trong `src/data/wedding.ts` + `src/data/intro.ts`.
 - Chạy trên máy: `.env.local` cần `BLOB_READ_WRITE_TOKEN` (chép từ Vercel, hoặc `npx vercel env pull .env.local`) và `ADMIN_PASSWORD`.
 - Ảnh đã xoá khỏi album vẫn nằm trong Blob (không tự dọn); xoá tay ở Vercel → Storage → Blob nếu cần.
+
+### Thêm ở /admin: QR, bản đồ, màu sắc
+- **Mừng cưới → 📷 Điền tự động từ ảnh mã QR**: đọc ảnh QR chuyển khoản, tự điền ngân hàng / BIN / số tài khoản (tên chỉ có khi mã ghi tên). Bộ đọc jsQR tải từ cdn.jsdelivr.net khi cần.
+- **Tiệc cưới → Ghim đúng vị trí**: dán link Google Maps (Chia sẻ → Sao chép đường liên kết) hoặc toạ độ; bản đồ và nút Chỉ đường dùng đúng điểm đó.
+- **Màu sắc**: 6 màu chính (biến CSS `--c-*`, xem `src/lib/theme.ts`); nút 🎯 để bấm vào thiệp và mở đúng ô màu. Phong bì, hoa, ảnh 3D giữ màu gốc.
+- Kiểm tra bộ đọc: `node scripts/check-parsers.mjs`

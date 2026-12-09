@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 const btn = "flex items-center justify-center rounded-full text-cream shadow-lg transition-all hover:scale-110 active:scale-95";
-const bg = { background: "linear-gradient(to bottom right, #6e1a20, #380a0e)", border: "1px solid rgba(236,228,216,.25)" };
+const bg = { background: "linear-gradient(to bottom right, rgb(var(--c-wine-mid)), rgb(var(--c-wine-deep)))", border: "1px solid rgb(var(--c-cream)/.25)" };
 
 /** Nút nhạc luôn nằm sát góc phải màn hình: bật/tắt + thanh chỉnh âm lượng (bấm biểu tượng loa) */
 export default function MusicButton({ playing, onToggle, volume, onVolume }: { playing: boolean; onToggle: () => void; volume: number; onVolume: (v: number) => void }) {
@@ -16,7 +16,7 @@ export default function MusicButton({ playing, onToggle, volume, onVolume }: { p
             type="range" min={0} max={1} step={0.05} value={volume}
             aria-label="Âm lượng"
             onChange={(e) => onVolume(parseFloat(e.target.value))}
-            className="h-1 w-28 cursor-pointer accent-[#c9a24a]"
+            className="h-1 w-28 cursor-pointer accent-[rgb(var(--c-gold))]"
           />
           <span aria-hidden className="w-8 text-right font-head text-[11px]">{Math.round(volume * 100)}%</span>
         </div>

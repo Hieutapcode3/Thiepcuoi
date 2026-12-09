@@ -4,8 +4,11 @@ import { upload } from "@vercel/blob/client";
 import Invitation from "../Invitation";
 import { SiteProvider } from "@/lib/site";
 import { currentCard, isCard } from "@/lib/card";
-import type { SiteData } from "@/lib/site-data";
-import { BANK_BIN } from "@/lib/vietqr";
+import { defaultSite, type SiteData } from "@/lib/site-data";
+import { BANK_BIN, bankFromBin, parseVietQR } from "@/lib/vietqr";
+import { decodeQrImage } from "@/lib/qr-decode";
+import { isShortMapsLink, mapQueryFromText } from "@/lib/maps";
+import { VAR_OWNER, type ThemeColors } from "@/lib/theme";
 
 /**
  * Trang /admin: sửa nội dung thiệp, tải ảnh / nhạc, xem trước ngay bên cạnh, bấm Lưu là trang chính cập nhật.
@@ -56,6 +59,35 @@ const INTRO_SLIDERS: { k: string; label: string; min: number; max: number; step:
   { k: "dim", label: "Độ tối nền", min: 0, max: 0.95, step: 0.05, unit: "%" },
   { k: "blur", label: "Làm mờ nền", min: 0, max: 10, step: 0.5, unit: "px" },
 ];
+const COLOR_FIELDS: [keyof ThemeColors, string, string][] = [
+  ["primary", "Màu chủ đạo", "Chữ, nút, khối đỏ, lịch"],
+  ["deep", "Màu đậm", "Nền trang bìa, bóng đổ"],
+  ["accent", "Màu nhấn", "Vàng đồng: biểu tượng, hạt rơi"],
+  ["cream", "Màu chữ trên nền đậm", "Chữ trong khối đỏ, nút sáng"],
+  ["paper", "Nền giấy của thiệp", "Nền chính của thiệp"],
+  ["outside", "Nền hai bên thiệp", "Thấy khi mở trên màn hình rộng"],
+];
+
+/** Màu chính nào đang tô vùng được bấm: so màu nền / chữ / viền của phần tử (và các lớp cha) với các biến --c-* */
+function colorOwnerAt(el: Element): keyof ThemeColors | null {
+  const root = getComputedStyle(document.documentElement);
+  const vars = Object.entries(VAR_OWNER).map(([v, owner]) => [root.getPropertyValue(v).trim().split(/\s+/).map(Number), owner] as const);
+  const parse = (s: string) =>
+    [...s.matchAll(/rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\)/g)]
+      .filter((m) => m[4] === undefined || Number(m[4]) > 0.05)
+      .map((m) => [Number(m[1]), Number(m[2]), Number(m[3])]);
+  for (let e: Element | null = el, depth = 0; e && depth < 8; e = e.parentElement, depth++) {
+    const cs = getComputedStyle(e);
+    const found = [...parse(cs.backgroundColor), ...parse(cs.backgroundImage)];
+    const hasText = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+    if (e === el && hasText) found.push(...parse(cs.color)); // chỉ lấy màu chữ khi bấm đúng vào chữ
+    if (e === el && e instanceof SVGElement) found.push(...parse(cs.stroke), ...parse(cs.fill));
+    if (parseFloat(cs.borderTopWidth) > 0) found.push(...parse(cs.borderTopColor));
+    for (const c of found) for (const [v, owner] of vars) if (v.length === 3 && c.every((x, i) => Math.abs(x - v[i]) <= 4)) return owner;
+  }
+  return null;
+}
+
 const fmt = (v: number, unit?: string) => (unit === "%" ? `${Math.round(v * 100)}%` : unit === "×" ? `${v.toFixed(2)}×` : `${v}${unit ?? ""}`);
 
 export default function AdminEditor() {
@@ -70,6 +102,9 @@ export default function AdminEditor() {
   const [panel, setPanel] = useState(true);
   const [mode, setMode] = useState<"edit" | "play">("edit");
   const [run, setRun] = useState(0);
+  const [mapLink, setMapLink] = useState("");
+  const [pick, setPick] = useState(false); // đang ở chế độ bấm vào thiệp để chọn màu
+  const [hl, setHl] = useState<keyof ThemeColors | null>(null);
   const [card, setCard] = useState(""); // "" = thiệp chính
   const [cards, setCards] = useState<string[]>([]);
 
@@ -103,6 +138,82 @@ export default function AdminEditor() {
 
   const set = (p: Path, v: unknown) => setSite((s) => setIn(s, p, v));
   const val = (p: Path) => getIn(site, p);
+
+  /** Đọc ảnh mã QR chuyển khoản → điền ngân hàng, BIN, số tài khoản (và tên nếu mã có ghi) */
+  const readQr = async (file: File, i: number) => {
+    setStatus({ kind: "busy", text: "Đang đọc mã QR…" });
+    try {
+      const q = parseVietQR(await decodeQrImage(file));
+      if (!q) throw new Error("Ảnh này không phải mã QR chuyển khoản ngân hàng (VietQR).");
+      const p: Path = ["wedding", "gifts", i];
+      const bank = bankFromBin(q.bin);
+      set([...p, "bin"], q.bin);
+      set([...p, "account"], q.account);
+      if (bank) set([...p, "bank"], bank);
+      if (q.name) set([...p, "holder"], q.name);
+      setStatus({
+        kind: "ok",
+        text: `Đã đọc: ${bank ?? `mã BIN ${q.bin}`} · ${q.account}${q.name ? ` · ${q.name}` : ""}.` +
+          (q.name ? "" : " Mã không ghi tên, hãy gõ tên chủ tài khoản.") + (bank ? "" : " Hãy gõ tên ngân hàng."),
+      });
+    } catch (e) {
+      setStatus({ kind: "err", text: (e as Error).message });
+    }
+  };
+
+  /** Lấy vị trí từ link Google Maps (link rút gọn thì nhờ máy chủ mở) */
+  const applyMap = async () => {
+    const link = mapLink.trim();
+    if (!link) return;
+    try {
+      let q = mapQueryFromText(link);
+      if (!q && isShortMapsLink(link)) {
+        setStatus({ kind: "busy", text: "Đang mở link…" });
+        const r = await fetch(`/api/admin/maplink?url=${encodeURIComponent(link)}`, { headers: { "x-admin-password": pw }, cache: "no-store" });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error);
+        q = d.query;
+      }
+      if (!q) throw new Error("Không đọc được vị trí. Dán link từ Google Maps (Chia sẻ → Sao chép đường liên kết) hoặc toạ độ như 10.7769, 106.7009");
+      set(["wedding", "reception", "mapQuery"], q);
+      setMapLink("");
+      setStatus({ kind: "ok", text: `Đã ghim: ${q}. Bấm Lưu để cập nhật thiệp.` });
+    } catch (e) {
+      setStatus({ kind: "err", text: (e as Error).message });
+    }
+  };
+
+  // Chế độ “bấm để chọn màu”: chặn thao tác trên thiệp, bấm vào đâu thì mở đúng ô màu của vùng đó
+  useEffect(() => {
+    if (!pick) return;
+    const inAdmin = (e: Event) => (e.target as Element).closest?.("[data-admin-ui]");
+    const block = (e: Event) => { if (!inAdmin(e)) { e.preventDefault(); e.stopPropagation(); } };
+    const onClick = (e: MouseEvent) => {
+      if (inAdmin(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      const owner = colorOwnerAt(e.target as Element);
+      setPick(false);
+      setPanel(true);
+      if (!owner) { setStatus({ kind: "err", text: "Vùng này là ảnh vẽ sẵn (phong bì, hoa…), không đổi màu được." }); return; }
+      setHl(owner);
+      requestAnimationFrame(() => {
+        const d = document.getElementById("sec-colors") as HTMLDetailsElement | null;
+        if (d) d.open = true;
+        document.getElementById(`color-${owner}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setPick(false); setPanel(true); } };
+    document.addEventListener("pointerdown", block, true);
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    document.body.style.cursor = "crosshair";
+    return () => {
+      document.removeEventListener("pointerdown", block, true);
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+      document.body.style.cursor = "";
+    };
+  }, [pick]);
 
   const save = async () => {
     if (!site) return;
@@ -237,12 +348,18 @@ export default function AdminEditor() {
         <Invitation key={previewKey} startOpened={mode === "edit"} />
       </SiteProvider>
 
-      <button onClick={() => setPanel((p) => !p)} className="fixed left-3 top-3 z-[90] rounded-full bg-neutral-900 px-3 py-1.5 font-ui text-[12px] font-medium text-white shadow-lg">
+      {pick && (
+        <div data-admin-ui className="fixed left-1/2 top-3 z-[95] -translate-x-1/2 rounded-full bg-amber-400 px-4 py-1.5 font-ui text-[12px] font-medium text-neutral-900 shadow-lg">
+          🎯 Bấm vào vùng muốn đổi màu · <button type="button" className="underline" onClick={() => { setPick(false); setPanel(true); }}>Huỷ (Esc)</button>
+        </div>
+      )}
+
+      <button data-admin-ui onClick={() => setPanel((p) => !p)} className="fixed left-3 top-3 z-[90] rounded-full bg-neutral-900 px-3 py-1.5 font-ui text-[12px] font-medium text-white shadow-lg">
         {panel ? "✕ Ẩn bảng" : "✎ Sửa thiệp"}{dirty ? " •" : ""}
       </button>
 
       {panel && (
-        <aside className="fixed bottom-3 left-3 top-12 z-[90] flex w-[min(380px,calc(100vw-24px))] flex-col rounded-xl bg-white/95 font-ui text-neutral-800 shadow-2xl">
+        <aside data-admin-ui className="fixed bottom-3 left-3 top-12 z-[90] flex w-[min(380px,calc(100vw-24px))] flex-col rounded-xl bg-white/95 font-ui text-neutral-800 shadow-2xl">
           <div className="flex-1 overflow-y-auto px-4 pb-4">
             {!storage && (
               <p className="mt-3 rounded-md bg-amber-50 p-2 text-[12px] text-amber-800">
@@ -301,6 +418,21 @@ export default function AdminEditor() {
               {field("Âm lịch", ["wedding", "reception", "lunar"])}
               {field("Tên nhà hàng / sảnh", ["wedding", "reception", "venueName"])}
               {field("Địa chỉ (dùng cho bản đồ)", ["wedding", "reception", "address"])}
+              <div className="space-y-1.5 rounded-md border border-neutral-200 p-2">
+                <span className="block text-[11px] text-neutral-500">Ghim đúng vị trí trên bản đồ</span>
+                <div className="flex gap-1.5">
+                  <input value={mapLink} onChange={(e) => setMapLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyMap(); } }}
+                    placeholder="Dán link Google Maps hoặc toạ độ" className={inputCls} aria-label="Link Google Maps" />
+                  <button type="button" className={`${btnCls} shrink-0`} onClick={applyMap} disabled={!mapLink.trim()}>Ghim</button>
+                </div>
+                {w.reception.mapQuery
+                  ? <p className="flex items-center justify-between gap-2 text-[11px] text-green-700"><span>Đang ghim: {w.reception.mapQuery}</span>
+                      <button type="button" className="shrink-0 text-neutral-500 underline" onClick={() => set(["wedding", "reception", "mapQuery"], "")}>Bỏ ghim</button></p>
+                  : <p className="text-[11px] text-neutral-400">Chưa ghim: bản đồ đang tìm theo tên nhà hàng + địa chỉ.</p>}
+                <iframe title="Xem trước bản đồ" loading="lazy" className="h-36 w-full rounded border-0 bg-neutral-100"
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(w.reception.mapQuery || `${w.reception.venueName}, ${w.reception.address}`)}${w.reception.mapQuery ? "&z=16" : ""}&output=embed`} />
+                <p className="text-[11px] text-neutral-400">Cách lấy link: mở Google Maps, tìm nhà hàng, bấm Chia sẻ → Sao chép đường liên kết.</p>
+              </div>
             </>)}
 
             {section("Lịch trình tiệc", listEditor(["wedding", "schedule"], (i) => <>
@@ -385,9 +517,32 @@ export default function AdminEditor() {
                   field("Ngân hàng", ["wedding", "gifts", i, "bank"], "text", { list: "banks", onChange: (v) => { set(["wedding", "gifts", i, "bank"], v); if (BANK_BIN[v]) set(["wedding", "gifts", i, "bin"], BANK_BIN[v]); } }))}
                 {row(field("Số tài khoản", ["wedding", "gifts", i, "account"]), field("Mã BIN ngân hàng", ["wedding", "gifts", i, "bin"]))}
                 {field("Tên chủ tài khoản (KHÔNG DẤU)", ["wedding", "gifts", i, "holder"])}
+                <label className={`${btnCls} mt-1.5 inline-block cursor-pointer`}>
+                  📷 Điền tự động từ ảnh mã QR
+                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void readQr(f, i); }} />
+                </label>
               </>, { owner: "", bank: "", bin: "", account: "", holder: "" })}
               <p className="text-[11px] text-neutral-400">Chọn ngân hàng trong danh sách thì mã BIN tự điền. Kiểm tra kỹ số tài khoản: khách quét mã QR sẽ chuyển vào đây.</p>
             </>)}
+
+            <details id="sec-colors" className="group border-b border-neutral-200 py-2">
+              <summary className="cursor-pointer select-none py-1 text-[13px] font-semibold text-neutral-800">Màu sắc</summary>
+              <div className="mt-2 space-y-1.5">
+                <button type="button" className={`${btnCls} w-full py-1.5`} onClick={() => { setStatus(null); setPick(true); setPanel(false); }}>🎯 Bấm vào thiệp để chọn vùng cần đổi màu</button>
+                {COLOR_FIELDS.map(([k, label, hint]) => (
+                  <label key={k} id={`color-${k}`} className={`flex cursor-pointer items-center gap-2.5 rounded-md p-1.5 ${hl === k ? "bg-amber-50 ring-2 ring-amber-400" : ""}`}>
+                    <input type="color" value={w.colors[k]} onChange={(e) => set(["wedding", "colors", k], e.target.value)} className="h-8 w-10 shrink-0 cursor-pointer rounded border border-neutral-300" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[12px] font-medium">{label}</span>
+                      <span className="block text-[11px] text-neutral-500">{hint}</span>
+                    </span>
+                    <span className="font-mono text-[11px] text-neutral-500">{w.colors[k]}</span>
+                  </label>
+                ))}
+                <button type="button" className={btnCls} onClick={() => { set(["wedding", "colors"], defaultSite.wedding.colors); setHl(null); }}>Khôi phục màu mặc định</button>
+                <p className="text-[11px] text-neutral-400">Phong bì, hoa, lâu đài và hộp quà 3D là ảnh vẽ sẵn nên giữ màu gốc.</p>
+              </div>
+            </details>
 
             {section("Sổ lưu bút", <>
               <p className="text-[11px] font-medium text-neutral-600">Lời chúc có sẵn</p>

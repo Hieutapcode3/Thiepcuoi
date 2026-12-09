@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Flower, Heart } from "./Art";
 import { requestMotionPermission } from "@/lib/gl/tilt";
 
-const FALL_COLORS = ["#c9a24a", "#e0c27a", "#d98a92", "#f3e8de"];
+const FALL_COLORS = ["rgb(var(--c-gold))", "rgb(var(--c-gold-light))", "rgb(var(--c-rose))", "rgb(var(--c-cream))"];
 const HEARTS_FALL = Array.from({ length: 14 }, (_, i) => ({
   left: `${(i * 71 + 5) % 100}%`,
   dur: 9 + ((i * 5) % 9),
@@ -17,7 +17,7 @@ const HEARTS_FALL = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 type Burst = { dx: number; dy: number; rs: number; re: number; size: number; color: string; delay: number };
-const HEART_COLORS = ["#c9a24a", "#a8323b", "#ece4d8", "#8b3a44", "#e0c27a"];
+const HEART_COLORS = ["rgb(var(--c-gold))", "rgb(var(--c-crimson))", "rgb(var(--c-cream))", "rgb(var(--c-rose))", "rgb(var(--c-gold-light))"];
 const REVEAL_MS = 1000; // thời điểm trang thiệp hiện ra bên dưới
 
 /**
@@ -64,7 +64,7 @@ export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = t
   };
 
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${leaving ? "cover-leave" : ""}`} style={{ background: "linear-gradient(to bottom right, #6e1a20, #511419, #380a0e)" }}>
+    <div className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden ${leaving ? "cover-leave" : ""}`} style={{ background: "linear-gradient(to bottom right, rgb(var(--c-wine-mid)), rgb(var(--c-wine)), rgb(var(--c-wine-deep)))" }}>
       {HEARTS_FALL.map((p, i) => (
         <span key={i} className="petal" style={{ left: p.left, width: p.size, height: p.size, color: p.color, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, ["--sway" as string]: p.sway }}>
           <Heart className="h-full w-full" />
@@ -73,7 +73,7 @@ export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = t
       <div
         ref={card}
         className={`relative h-[443px] w-[calc(100%-80px)] max-w-[600px] rounded-lg text-wine md:h-[420px] md:w-[600px] ${opening ? "card-away" : ""}`}
-        style={{ boxShadow: "0 25px 60px -12px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.2), 0 0 40px rgba(81,20,25,.15)" }}
+        style={{ boxShadow: "0 25px 60px -12px rgba(0,0,0,.45), 0 8px 24px rgba(0,0,0,.2), 0 0 40px rgb(var(--c-wine)/.15)" }}
       >
         {/* Giấy kem nhạt + vân giấy mờ 40%, hoa bị cắt theo mép thẻ */}
         <div className="absolute inset-0 overflow-hidden rounded-lg" style={{ background: "rgba(255,250,243,.96)" }}>
@@ -84,7 +84,7 @@ export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = t
           </div>
         </div>
         <div ref={seal} className={`absolute left-1/2 top-[22px] h-14 w-14 -translate-x-1/2 ${opening ? "" : "seal-pulse"}`}>
-          <div className={`flex h-full w-full items-center justify-center rounded-full text-[#f3e8de] ${opening ? "seal-pop" : ""}`} style={{ background: "radial-gradient(circle at 30% 30%, #511419, #330000)", boxShadow: "0 4px 20px rgba(81,20,25,.5)" }}>
+          <div className={`flex h-full w-full items-center justify-center rounded-full text-[rgb(var(--c-cream))] ${opening ? "seal-pop" : ""}`} style={{ background: "radial-gradient(circle at 30% 30%, rgb(var(--c-wine)), rgb(var(--c-wine-deep)))", boxShadow: "0 4px 20px rgb(var(--c-wine)/.5)" }}>
             <Heart className="h-7 w-7" />
           </div>
           {opening && <span className="seal-ring pointer-events-none absolute inset-0 rounded-full border-2 border-gold" />}
@@ -96,17 +96,17 @@ export default function Cover({ onStart, onReveal, onDone, onLeave, canLeave = t
             <span className="block w-full text-[30px] leading-[38px] md:text-[36px] md:leading-[45px]">{couple(wedding)[1].short}</span>
           </h1>
           <div className="mt-[7px] flex items-center justify-center gap-3 md:mt-2">
-            <span className="h-px w-10" style={{ background: "linear-gradient(to right, transparent, #511419)" }} />
+            <span className="h-px w-10" style={{ background: "linear-gradient(to right, transparent, rgb(var(--c-wine)))" }} />
             <span className="text-sm leading-5 opacity-70">❦</span>
-            <span className="h-px w-10" style={{ background: "linear-gradient(to left, transparent, #511419)" }} />
+            <span className="h-px w-10" style={{ background: "linear-gradient(to left, transparent, rgb(var(--c-wine)))" }} />
           </div>
-          <p className="mt-2 font-button text-[18px] font-light leading-[27px]" style={{ color: "rgba(81,20,25,.72)" }}>{d} tháng {m}, {y}</p>
-          <p className="mt-[22px] font-button text-[18px] font-light leading-[23px]" style={{ color: "rgba(81,20,25,.72)" }}>Thân Mời</p>
+          <p className="mt-2 font-button text-[18px] font-light leading-[27px]" style={{ color: "rgb(var(--c-wine)/.72)" }}>{d} tháng {m}, {y}</p>
+          <p className="mt-[22px] font-button text-[18px] font-light leading-[23px]" style={{ color: "rgb(var(--c-wine)/.72)" }}>Thân Mời</p>
           <button
             onClick={start}
             disabled={opening}
-            className="relative mt-[26px] flex h-12 items-center overflow-hidden rounded-full bg-wine px-8 font-button text-lg font-medium text-[#f3e8de] transition-transform hover:scale-105 active:scale-95"
-            style={{ boxShadow: "0 4px 14px rgba(81,20,25,.35)" }}
+            className="relative mt-[26px] flex h-12 items-center overflow-hidden rounded-full bg-wine px-8 font-button text-lg font-medium text-[rgb(var(--c-cream))] transition-transform hover:scale-105 active:scale-95"
+            style={{ boxShadow: "0 4px 14px rgb(var(--c-wine)/.35)" }}
           >
             Mở thiệp
             <span className="btn-shine pointer-events-none absolute top-0 h-full w-8" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent)" }} />

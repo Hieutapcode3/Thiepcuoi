@@ -6,14 +6,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        wine: "#511419",      // đỏ rượu chủ đạo (chữ, nút, khối)
-        "wine-deep": "#380a0e",
-        "wine-mid": "#6e1a20",
-        rose: "#8b3a44",
-        crimson: "#a8323b",
-        gold: "#c9a24a",
-        cream: "#ece4d8",     // chữ trên nền đỏ, thẻ kem
-        paper: "#f3ece0",     // nền trang
+        // Màu lấy từ biến CSS (src/lib/theme.ts) để đổi được ở /admin; vẫn dùng được kiểu bg-wine/10
+        wine: "rgb(var(--c-wine) / <alpha-value>)",      // đỏ rượu chủ đạo (chữ, nút, khối)
+        "wine-deep": "rgb(var(--c-wine-deep) / <alpha-value>)",
+        "wine-mid": "rgb(var(--c-wine-mid) / <alpha-value>)",
+        rose: "rgb(var(--c-rose) / <alpha-value>)",
+        crimson: "rgb(var(--c-crimson) / <alpha-value>)",
+        gold: "rgb(var(--c-gold) / <alpha-value>)",
+        cream: "rgb(var(--c-cream) / <alpha-value>)",     // chữ trên nền đỏ, thẻ kem
+        paper: "rgb(var(--c-paper) / <alpha-value>)",     // nền trang
       },
       fontFamily: {
         viaoda: ['"Viaoda Libre"', '"EB Garamond"', "serif"],

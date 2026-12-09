@@ -1,6 +1,8 @@
 // Toàn bộ nội dung thiệp nằm ở đây. Đổi file này là đổi thiệp, không cần sửa component.
 // Để thêm mẫu thiệp khác: nhân bản file này.
 
+import type { ThemeColors } from "@/lib/theme";
+
 export type Icon = "camera" | "cake" | "dish" | "toast";
 export type Person = { full: string; short: string; rank: string };
 export type Family = { father: string; mother: string; address: string };
@@ -48,7 +50,17 @@ export const wedding = {
     arrivalTime: "17:30", // giờ đón khách (hiện cạnh giờ khai tiệc)
     venueName: "Gala Center",
     address: "415 Hoàng Văn Thụ, Phường 2, Tân Bình, Hồ Chí Minh",
+    mapQuery: "" as string, // "vĩ độ,kinh độ" lấy từ link Google Maps (để trống = tìm theo địa chỉ)
   },
+  // ---- Màu thiệp (đổi ở /admin → Màu sắc). Phong bì, hoa, lâu đài là ảnh vẽ sẵn nên không đổi theo ----
+  colors: {
+    primary: "#511419", // đỏ rượu: chữ, nút, khối đỏ
+    deep: "#380a0e", // nền trang bìa, bóng đổ
+    accent: "#c9a24a", // vàng đồng
+    cream: "#ece4d8", // chữ trên nền đỏ
+    paper: "#fff7eb", // nền giấy của thiệp
+    outside: "#ffffff", // nền hai bên thiệp
+  } as ThemeColors,
   dressCode: "Trang phục dự tiệc",
   dressPalette: ["#511419", "#8b3a44", "#c9a24a", "#ece4d8"], // bảng màu gợi ý (đổi tuỳ ý, tối đa 5)
   // icon: "camera" | "cake" | "dish" | "toast" | undefined
