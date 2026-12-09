@@ -6,6 +6,8 @@ import type { ThemeColors } from "@/lib/theme";
 export type Icon = "camera" | "cake" | "dish" | "toast";
 export type Person = { full: string; short: string; rank: string };
 export type Family = { father: string; mother: string; address: string };
+/** Hiệu ứng album: kiểu chuyển động, cỡ ảnh chung, độ phóng to của ảnh giữa, giây tự chuyển (0 = không tự chuyển) */
+export type AlbumFx = { style: "ring" | "flow" | "stack" | "fade"; size: number; centerSize: number; autoSec: number };
 export type GiftAccount = {
   owner: string; // "Chú Rể" / "Cô Dâu"
   bank: string; // tên hiển thị
@@ -76,6 +78,7 @@ export const wedding = {
 
   // ---- Hình ảnh (ảnh cưới thật trong public/photos; muốn đổi thì thay file hoặc sửa đường dẫn) ----
   heroPhoto: "/photos/anh-cuoi-2.webp",
+  albumFx: { style: "ring", size: 1, centerSize: 1, autoSec: 4 } as AlbumFx,
   album: [
     "/photos/anh-cuoi-5.webp",
     "/photos/anh-cuoi-1.webp",

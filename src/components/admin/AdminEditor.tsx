@@ -508,6 +508,24 @@ export default function AdminEditor() {
                 for (const f of fs) { const u = await uploadFile(f, "photos", "album"); if (u) urls.push(u); }
                 if (urls.length) setSite((s) => s && setIn(s, ["wedding", "album"], [...s.wedding.album, ...urls]));
               }, "album")}
+              <p className="pt-2 text-[11px] font-medium text-neutral-600">Chuyển động album</p>
+              <label className="block">
+                <span className="mb-0.5 block text-[11px] text-neutral-500">Kiểu chuyển động (cần trình duyệt có WebGL)</span>
+                <select value={w.albumFx.style} onChange={(e) => set(["wedding", "albumFx", "style"], e.target.value)} className={inputCls}>
+                  <option value="ring">Vòng quay 3D</option><option value="flow">Lật ảnh (hai bên nghiêng vào)</option>
+                  <option value="stack">Xếp chồng như xoè bài</option><option value="fade">Mờ chuyển dần</option>
+                </select>
+              </label>
+              {([
+                ["size", "Cỡ tất cả ảnh", 0.5, 1.3, 0.05, (v: number) => `${Math.round(v * 100)}%`],
+                ["centerSize", "Phóng to / thu nhỏ ảnh giữa", 0.7, 1.5, 0.05, (v: number) => `${Math.round(v * 100)}%`],
+                ["autoSec", "Tự chuyển ảnh mỗi (0 = không tự chuyển)", 0, 10, 0.5, (v: number) => (v > 0 ? `${v} giây` : "tắt")],
+              ] as [string, string, number, number, number, (v: number) => string][]).map(([k, label, min, max, step, show]) => (
+                <label key={k} className="block">
+                  <span className="flex justify-between text-[11px] text-neutral-500"><span>{label}</span><b>{show(val(["wedding", "albumFx", k]))}</b></span>
+                  <input type="range" min={min} max={max} step={step} value={val(["wedding", "albumFx", k])} onChange={(e) => set(["wedding", "albumFx", k], parseFloat(e.target.value))} className="w-full accent-[#6e1a20]" />
+                </label>
+              ))}
               <p className="text-[11px] text-neutral-400">Ảnh được tự thu nhỏ (cạnh dài 1600px) trước khi tải lên.</p>
             </>)}
 

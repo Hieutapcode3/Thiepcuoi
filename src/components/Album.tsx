@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { hasWebGL } from "@/lib/gl/support";
@@ -20,6 +20,7 @@ function wrap(i: number, n: number) {
 export default function Album() {
   const wedding = useWedding();
   const photos = wedding.album;
+  const fx = wedding.albumFx;
   const n = photos.length;
   const [idx, setIdx] = useState(0);
   const [light, setLight] = useState<number | null>(null);
@@ -33,9 +34,10 @@ export default function Album() {
 
   useEffect(() => {
     if (paused || light !== null) return;
-    const t = setInterval(() => go(1), 4000);
+    if (!(fx.autoSec > 0)) return;
+    const t = setInterval(() => go(1), fx.autoSec * 1000);
     return () => clearInterval(t);
-  }, [paused, light, go]);
+  }, [paused, light, go, fx.autoSec]);
 
   useEffect(() => {
     if (light === null) return;
@@ -53,7 +55,8 @@ export default function Album() {
       <Reveal>
         <SectionTitle className="mb-7 text-center">ALBUM ẢNH</SectionTitle>
         <div
-          className="relative h-[340px] md:h-[520px] touch-pan-y"
+          className="relative h-[calc(340px*var(--k))] md:h-[calc(520px*var(--k))] touch-pan-y"
+          style={{ "--k": mode === "3d" ? Math.max(1, fx.size * fx.centerSize) : 1 } as CSSProperties} // ảnh phóng to thì khung cao thêm
           {...(mode === "css" ? {
             onMouseEnter: () => setPaused(true),
             onMouseLeave: () => setPaused(false),
@@ -71,7 +74,7 @@ export default function Album() {
 
           {mode === "3d" && (
             <LazyMount>
-              <AlbumRing3D photos={photos} index={idx} onIndex={setIdx} onOpen={setLight} onHold={setPaused} onFail={() => setMode("css")} />
+              <AlbumRing3D photos={photos} fx={fx} index={idx} onIndex={setIdx} onOpen={setLight} onHold={setPaused} onFail={() => setMode("css")} />
             </LazyMount>
           )}
           {mode === "css" && <div className="relative w-full h-full flex items-center justify-center" style={{ perspective: 1000 }}>
