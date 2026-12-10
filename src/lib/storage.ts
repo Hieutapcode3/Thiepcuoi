@@ -1,6 +1,5 @@
-// Lưu "Xác nhận tham dự" + "Lời chúc".
-// Đã cài Google Sheet (biến môi trường trên Vercel) → gửi qua /api/guest, mọi khách đều thấy lời chúc của nhau.
-// Chưa cài / lỗi mạng → lưu tạm trong trình duyệt của khách (chỉ máy đó thấy), thiệp vẫn chạy bình thường.
+// Lưu "Xác nhận tham dự" + "Lời chúc" vào Google Sheet qua /api/guest (mọi khách thấy lời chúc của nhau).
+// Không lưu tạm trên máy khách nữa: gửi không được thì báo lỗi để khách gửi lại.
 
 import { currentCard } from "./card";
 
@@ -8,42 +7,36 @@ export type Wish = { name: string; message: string; createdAt: string };
 export type Rsvp = { name: string; attending: "yes" | "no"; createdAt: string };
 
 // Mỗi thiệp một sổ lưu bút riêng
-const key = (kind: "wishes" | "rsvp") => `thiep:${kind}${currentCard() && `:${currentCard()}`}`;
 const api = () => `/api/guest?card=${currentCard()}`;
+const FAIL = "Chưa gửi được, vui lòng kiểm tra mạng và thử lại.";
 
-function read<T>(key: string): T[] {
-  try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
-}
-function write<T>(key: string, v: T[]) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch {}
-}
-
-async function post(body: Record<string, unknown>): Promise<{ ok: boolean; createdAt?: string }> {
+async function post(body: Record<string, unknown>): Promise<{ createdAt?: string }> {
+  let d: { ok?: boolean; createdAt?: string };
   try {
     const r = await fetch(api(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    return await r.json();
+    d = await r.json();
   } catch {
-    return { ok: false };
+    throw new Error(FAIL);
   }
+  if (!d.ok) throw new Error(FAIL);
+  return d;
 }
 
+/** Lời chúc trên Google Sheet (lỗi → rỗng, thiệp vẫn hiện lời chúc mẫu) */
 export async function listWishes(): Promise<Wish[]> {
   try {
     const r = await fetch(api(), { cache: "no-store" });
     const d = await r.json();
     if (d.ok && Array.isArray(d.wishes)) return d.wishes as Wish[];
   } catch {}
-  return read<Wish>(key("wishes"));
+  return [];
 }
 
 export async function addWish(w: Omit<Wish, "createdAt">): Promise<Wish> {
   const d = await post({ type: "wish", ...w });
-  const item = { ...w, createdAt: d.createdAt ?? new Date().toISOString() };
-  if (!d.ok) write(key("wishes"), [item, ...read<Wish>(key("wishes"))]);
-  return item;
+  return { ...w, createdAt: d.createdAt ?? new Date().toISOString() };
 }
 
 export async function addRsvp(r: Omit<Rsvp, "createdAt">): Promise<void> {
-  const d = await post({ type: "rsvp", ...r });
-  if (!d.ok) write(key("rsvp"), [{ ...r, createdAt: new Date().toISOString() }, ...read<Rsvp>(key("rsvp"))]);
+  await post({ type: "rsvp", ...r });
 }

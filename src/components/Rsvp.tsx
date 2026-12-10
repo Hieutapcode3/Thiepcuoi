@@ -10,15 +10,21 @@ export default function RsvpButton() {
   const [att, setAtt] = useState<"yes" | "no" | "">("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const ready = name.trim().length > 0 && att !== "";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ready || busy) return;
-    setBusy(true);
-    await addRsvp({ name: name.trim(), attending: att as "yes" | "no" });
-    setBusy(false);
-    setDone(true);
+    setBusy(true); setErr("");
+    try {
+      await addRsvp({ name: name.trim(), attending: att as "yes" | "no" });
+      setDone(true);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   };
   const close = () => { setOpen(false); setTimeout(() => { setDone(false); setName(""); setAtt(""); }, 300); };
 
@@ -55,7 +61,8 @@ export default function RsvpButton() {
                 <span className="mb-2 block text-sm font-medium">Bạn sẽ đến chứ?</span>
                 <div className="space-y-2">{opt("yes", "Tôi sẽ đến")}{opt("no", "Rất tiếc, tôi không thể đến")}</div>
               </div>
-              <button type="submit" disabled={!ready || busy} className="w-full rounded-xl bg-wine py-3 text-sm font-semibold text-cream transition-opacity disabled:opacity-40">Gửi xác nhận</button>
+              <button type="submit" disabled={!ready || busy} className="w-full rounded-xl bg-wine py-3 text-sm font-semibold text-cream transition-opacity disabled:opacity-40">{busy ? "Đang gửi…" : "Gửi xác nhận"}</button>
+              {err && <p role="alert" className="mt-2 text-center text-sm text-crimson">{err}</p>}
             </form>
           </>
         )}

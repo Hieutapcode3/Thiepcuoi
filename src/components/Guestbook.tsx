@@ -19,16 +19,23 @@ export default function Guestbook() {
   const [msg, setMsg] = useState("");
   const [sugg, setSugg] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
 
   useEffect(() => { listWishes().then((l) => setWishes([...l, ...wedding.seedWishes])); }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !msg.trim() || busy) return;
-    setBusy(true);
-    const w = await addWish({ name: name.trim(), message: msg.trim() });
-    setWishes((l) => [w, ...l]);
-    setName(""); setMsg(""); setBusy(false);
+    setBusy(true); setErr("");
+    try {
+      const w = await addWish({ name: name.trim(), message: msg.trim() });
+      setWishes((l) => [w, ...l]);
+      setName(""); setMsg("");
+    } catch (e) {
+      setErr((e as Error).message); // giữ nguyên chữ khách đã gõ để gửi lại
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -43,8 +50,9 @@ export default function Guestbook() {
           <textarea value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={10000} required rows={3} placeholder="Nhập lời chúc*" className="w-full resize-none rounded-xl border border-wine/70 bg-transparent px-4 py-2 font-body text-base text-wine placeholder:text-wine/50 focus:outline-none focus:ring-2 focus:ring-wine sm:text-sm" />
           <div className="mt-2 flex items-center justify-between">
             <button type="button" title="Gợi ý lời chúc" onClick={() => setSugg(pick(wedding.wishSuggestions, 5))} className="ml-14 rounded-lg bg-wine/10 p-2 leading-none transition-transform hover:scale-110">🪄</button>
-            <button type="submit" disabled={busy} className="rounded-full bg-wine px-6 py-2.5 font-head text-[length:calc(12px*var(--fs,1))] font-bold tracking-[0.12em] text-cream disabled:opacity-50">GỬI LỜI CHÚC</button>
+            <button type="submit" disabled={busy} className="rounded-full bg-wine px-6 py-2.5 font-head text-[length:calc(12px*var(--fs,1))] font-bold tracking-[0.12em] text-cream disabled:opacity-50">{busy ? "ĐANG GỬI…" : "GỬI LỜI CHÚC"}</button>
           </div>
+          {err && <p role="alert" className="mt-1 text-center font-body text-[length:calc(12px*var(--fs,1))] text-crimson">{err}</p>}
         </form>
         </div>
 
