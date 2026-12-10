@@ -52,7 +52,7 @@ Three.js được nạp riêng (`next/dynamic`, chỉ ở trình duyệt) nên k
    - `GOOGLE_SCRIPT_URL` = URL vừa chép
    - `GOOGLE_SCRIPT_SECRET` = chuỗi bí mật ở bước 2
    rồi vào **Deployments → … → Redeploy**.
-5. Xong: mỗi lời chúc / xác nhận sẽ thành một dòng trong tab `LoiChuc` / `XacNhanThamDu`.
+5. Xong: mỗi lời chúc / xác nhận là một dòng trong trang tính `Nhà trai` hoặc `Nhà gái` (theo kiểu thiệp), cột "Loại" để lọc.
    Muốn ẩn một lời chúc khỏi thiệp: gõ `an` vào cột "Hiển thị" của dòng đó.
 
 Chạy thử trên máy: tạo file `.env.local` với 2 biến trên rồi `npm run dev`.

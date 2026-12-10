@@ -5,6 +5,10 @@
 // Chưa cài biến môi trường → trả 503, thiệp tự quay về lưu tạm trên máy khách như cũ.
 
 import { cardParam } from "@/lib/card";
+import { loadSite } from "@/lib/site-store";
+
+/** Bên của thiệp (nhà trai / nhà gái) → ghi vào đúng trang tính. null = thiệp không tồn tại */
+const sideOf = async (card: string) => (await loadSite(card))?.wedding.side ?? null;
 
 export const dynamic = "force-dynamic";
 
@@ -14,17 +18,27 @@ const SECRET = process.env.GOOGLE_SCRIPT_SECRET;
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
+/** Đọc JSON từ Apps Script; nhận về trang web (chưa cho "Bất kỳ ai", sai URL, chưa cấp quyền) thì báo rõ lý do */
+async function scriptJson(r: Response) {
+  const text = await r.text();
+  try { return JSON.parse(text); } catch {
+    throw new Error(`Apps Script trả về trang web (mã ${r.status}) thay vì dữ liệu: kiểm tra URL /exec, quyền truy cập "Bất kỳ ai" và đã cấp quyền cho script`);
+  }
+}
+
 export async function GET(req: Request) {
   if (!URL_ || !SECRET) return json({ ok: false, error: "not configured" }, 503);
   const card = cardParam(req);
   if (card === null) return json({ ok: false, error: "bad card" }, 400);
+  const side = await sideOf(card);
+  if (!side) return json({ ok: false, error: "no such card" }, 404);
   try {
-    const r = await fetch(`${URL_}?action=wishes&card=${card}&secret=${encodeURIComponent(SECRET)}`, { cache: "no-store", redirect: "follow" });
-    const d = await r.json();
+    const r = await fetch(`${URL_}?action=wishes&side=${side}&card=${card}&secret=${encodeURIComponent(SECRET)}`, { cache: "no-store", redirect: "follow" });
+    const d = await scriptJson(r);
     if (!d.ok) return json({ ok: false, error: d.error ?? "script error" }, 502);
     return json({ ok: true, wishes: d.wishes });
-  } catch {
-    return json({ ok: false, error: "upstream failed" }, 502);
+  } catch (e) {
+    return json({ ok: false, error: `upstream failed: ${(e as Error).message}` }, 502);
   }
 }
 
@@ -32,6 +46,8 @@ export async function POST(req: Request) {
   if (!URL_ || !SECRET) return json({ ok: false, error: "not configured" }, 503);
   const card = cardParam(req);
   if (card === null) return json({ ok: false, error: "bad card" }, 400);
+  const side = await sideOf(card);
+  if (!side) return json({ ok: false, error: "no such card" }, 404);
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
 
@@ -54,14 +70,14 @@ export async function POST(req: Request) {
     const r = await fetch(URL_, {
       method: "POST",
       headers: { "content-type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...payload, card, secret: SECRET }),
+      body: JSON.stringify({ ...payload, card, side, secret: SECRET }),
       redirect: "follow",
       cache: "no-store",
     });
-    const d = await r.json();
+    const d = await scriptJson(r);
     if (!d.ok) return json({ ok: false, error: d.error ?? "script error" }, 502);
     return json({ ok: true, createdAt: d.createdAt });
-  } catch {
-    return json({ ok: false, error: "upstream failed" }, 502);
+  } catch (e) {
+    return json({ ok: false, error: `upstream failed: ${(e as Error).message}` }, 502);
   }
 }
